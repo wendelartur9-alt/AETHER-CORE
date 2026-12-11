@@ -1,29 +1,18 @@
 import { useEffect, useState } from "react";
 import {
-  Activity, Aperture, Atom, Bell, Bot, BrainCircuit, ChevronDown,
-  CircleHelp, Clock3, Code2, Command, Cpu, Database, Gauge, Globe2, LockKeyhole,
-  Menu, MessageSquare, Network, Orbit, Radio, Search, Settings, ShieldCheck,
-  Sparkles, Terminal, Workflow, X, Zap
+  Activity, Aperture, Atom, Bell, ChevronDown, Clock3, Code2, Command, Cpu,
+  Database, Eye, FileCode2, Gauge, LockKeyhole, Menu, Network, Orbit, Play,
+  Radio, Settings, ShieldCheck, Terminal, Workflow, X, Zap
 } from "lucide-react";
 
-type ModuleKey = "CORE" | "AGENTS" | "FLOW" | "CODE" | "ANALYTICS" | "SYSTEM";
+type ModuleKey = "CORE" | "FLOW" | "CODE" | "ANALYTICS" | "SYSTEM";
 
 const modules: { key: ModuleKey; label: string; icon: typeof Atom }[] = [
   { key: "CORE", label: "Núcleo central", icon: Atom },
-  { key: "AGENTS", label: "Rede de agentes", icon: Bot },
   { key: "FLOW", label: "Automações", icon: Workflow },
   { key: "CODE", label: "Desenvolvimento", icon: Code2 },
   { key: "ANALYTICS", label: "Inteligência de dados", icon: Activity },
   { key: "SYSTEM", label: "Sistema", icon: Settings }
-];
-
-const agents = [
-  { name: "ATLAS", role: "Pesquisa estratégica", color: "cyan", value: "VISUAL", level: "98%" },
-  { name: "NOVA", role: "Criatividade e design", color: "gold", value: "VISUAL", level: "97%" },
-  { name: "ORION", role: "Engenharia de software", color: "violet", value: "VISUAL", level: "99%" },
-  { name: "SENTINEL", role: "Segurança e proteção", color: "cyan", value: "VISUAL", level: "100%" },
-  { name: "VECTOR", role: "Análise e otimização", color: "blue", value: "VISUAL", level: "96%" },
-  { name: "ECHO", role: "Comunicação e organização", color: "gold", value: "VISUAL", level: "96%" }
 ];
 
 function Metric({ label, value, unit, tone = "cyan" }: { label: string; value: string; unit?: string; tone?: string }) {
@@ -48,12 +37,36 @@ function CoreDateTime() {
   );
 }
 
+
+function CodeWorkspace() {
+  const [tab, setTab] = useState<"html" | "css" | "js">("html");
+  const [html, setHtml] = useState('<main class="demo"><h1>Olá, AETHER</h1><p>Seu ambiente de desenvolvimento está pronto.</p><button onclick="document.querySelector(\'p\').textContent = \'JavaScript executado com sucesso!\'">Testar interação</button></main>');
+  const [css, setCss] = useState('body { margin: 0; font-family: system-ui; background: #050b14; color: #dcecff; }\n.demo { padding: 32px; }\nh1 { color: #45c8ff; }\nbutton { padding: 10px 14px; border: 1px solid #35baff; border-radius: 8px; background: #0b2940; color: white; cursor: pointer; }');
+  const [js, setJs] = useState('console.log("AETHER: JavaScript iniciado");');
+  const [showPreview, setShowPreview] = useState(true);
+  const source = html + "\\n<style>\\n" + css + "\\n</style>\\n<script>\\n" + js.replace(/<\\/script/gi, "<\\\\/script") + "\\n</script>";
+  const value = tab === "html" ? html : tab === "css" ? css : js;
+  const update = tab === "html" ? setHtml : tab === "css" ? setCss : setJs;
+  return <section className="panel code-workspace">
+    <div className="panel-heading"><div><small>CODE / AMBIENTE DE DESENVOLVIMENTO</small><h2>EDITOR WEB</h2></div><span className="tiny-live">LOCAL</span></div>
+    <div className="code-toolbar">
+      <div className="code-tabs">
+        {(["html", "css", "js"] as const).map(item => <button key={item} className={tab === item ? "active" : ""} onClick={() => setTab(item)}>{item.toUpperCase()}</button>)}
+      </div>
+      <button className="preview-toggle" onClick={() => setShowPreview(v => !v)}><Eye size={14}/>{showPreview ? "OCULTAR PRÉVIA" : "MOSTRAR PRÉVIA"}</button>
+    </div>
+    <label className="code-editor-label"><FileCode2 size={14}/> {tab.toUpperCase()} — EDITOR</label>
+    <textarea className="code-editor" spellCheck={false} value={value} onChange={event => update(event.target.value)} aria-label={`Código ${tab.toUpperCase()}`} />
+    <div className="code-workspace-footer"><span>EXECUÇÃO ISOLADA NO NAVEGADOR</span><button onClick={() => setShowPreview(true)}><Play size={14}/> ATUALIZAR PRÉVIA</button></div>
+    {showPreview && <div className="code-preview-wrap"><div className="code-preview-heading">PRÉ-VISUALIZAÇÃO <span>IFRAME SANDBOX</span></div><iframe title="Prévia do projeto HTML" className="code-preview" sandbox="allow-scripts" srcDoc={source} /></div>}
+  </section>;
+}
+
 function App() {
   const [active, setActive] = useState<ModuleKey>("CORE");
   const [menuOpen, setMenuOpen] = useState(false);
   const [command, setCommand] = useState("");
-  const [selectedAgent, setSelectedAgent] = useState<(typeof agents)[number] | null>(null);
-  const [events, setEvents] = useState(["Núcleo visual inicializado.", "Seis agentes carregados em modo de demonstração.", "Painel de comando pronto."]);
+  const [events, setEvents] = useState(["Núcleo visual inicializado.", "Setores locais disponíveis.", "Painel de comando pronto."]);
 
   const runCommand = () => {
     const value = command.trim();
@@ -89,12 +102,19 @@ function App() {
 
       <section className="workspace">
         <aside className="panel agent-panel">
-          <div className="panel-heading"><div><small>01 / INTELIGÊNCIA DISTRIBUÍDA</small><h2>AGENT NETWORK</h2></div><span className="tiny-live">06 NÓS</span></div>
-          <div className="agent-list">{agents.map((agent, index) => <button type="button" className="agent-row agent-select" key={agent.name} onClick={() => setSelectedAgent(agent)} aria-label={`Ver detalhes do agente ${agent.name}`}><div className={`agent-symbol ${agent.color}`}>{index === 0 ? <Globe2 /> : index === 1 ? <Sparkles /> : index === 2 ? <Code2 /> : index === 3 ? <ShieldCheck /> : index === 4 ? <Gauge /> : <Radio />}</div><div className="agent-info"><b>{agent.name}</b><small>{agent.role}</small><div className="agent-track"><i style={{ width: agent.level }} /></div></div><strong>{agent.value}</strong></button>)}</div>
-          <div className="panel-foot"><span className="green-dot" /> AGENTES REPRESENTADOS <b>DEMO</b></div>
+          <div className="panel-heading"><div><small>01 / AMBIENTE LOCAL</small><h2>ESTAÇÃO DE TRABALHO</h2></div><span className="tiny-live">OFFLINE</span></div>
+          <div className="security-list">
+            <span><i /> Sem login ou cadastro</span>
+            <span><i /> Sem módulo administrativo</span>
+            <span><i /> Sem serviços de IA</span>
+            <span><i /> Execução local no navegador</span>
+          </div>
+          <div className="panel-foot"><span className="green-dot" /> MODO INDEPENDENTE <b>LOCAL</b></div>
         </aside>
 
         <section className="center-column">
+          {active === "CODE" ? <CodeWorkspace /> : <>
+
           <div className="panel globe-panel">
             <div className="panel-heading"><div><small>02 / VISÃO OPERACIONAL</small><h2>{active === "CORE" ? "CENTRAL DE INTELIGÊNCIA" : current.label.toUpperCase()}</h2></div><span className="coordinate">NÚCLEO // 001</span></div>
             <div className="globe-stage">
@@ -104,7 +124,7 @@ function App() {
                     <span className="core-brand-mark"><Aperture size={22} /></span>
                     <span><b>AETHER</b><small>GLOBAL INTELLIGENCE SYSTEM</small></span>
                   </button>
-                  <div className="core-ethics"><ShieldCheck size={13} /><span>AI ETHICS</span><small>RESPONSIBLE INTELLIGENCE</small></div>
+                  <div className="core-ethics"><ShieldCheck size={13} /><span>PRIVACIDADE</span><small>SEM CONTAS / SEM IA</small></div>
                   <CoreDateTime />
                 </div>
                 <nav className="core-navigation" aria-label="Navegação da central">
@@ -123,7 +143,7 @@ function App() {
                 </button>)}
               </div>
               <div className="embedded-info embedded-info-left">
-                <small>NETWORK / NODES</small><b>06 AGENTES VISUAIS</b><span><i /> ATLAS</span><span><i /> NOVA</span><span><i /> ORION</span><span><i /> SENTINEL</span><span><i /> VECTOR</span><span><i /> ECHO</span>
+                <small>WORKSPACE / MODULES</small><b>SETORES AETHER</b><span><i /> CORE</span><span><i /> FLOW</span><span><i /> CODE</span><span><i /> ANALYTICS</span><span><i /> SYSTEM</span>
               </div>
               <div className="embedded-info embedded-info-right">
                 <small>CORE / TELEMETRY</small><b>SISTEMA LOCAL</b><div className="embedded-bars"><i /><i /><i /><i /><i /><i /><i /></div><span>STATUS: DEMONSTRAÇÃO</span><span>BACKEND: DESCONECTADO</span>
@@ -149,7 +169,7 @@ function App() {
               </div>
               <div className="orbit orbit-a" /><div className="orbit orbit-b" /><div className="orbit orbit-c" />
               <div className="globe-halo" /><div className="globe"><div className="globe-grid" /><div className="globe-shine" /></div>
-              <div className="core-label"><span><i /> CORE SIGNAL</span><b>AETHER</b><small>INTELLIGENCE ENGINE</small></div>
+              <div className="core-label"><span><i /> CORE SIGNAL</span><b>AETHER</b><small>LOCAL WORKSPACE</small></div>
               <div className="orbit-tag tag-one"><Network size={13} /> REDE SINCRONIZADA</div><div className="orbit-tag tag-two"><Zap size={13} /> NÚCLEO ATIVO</div>
               <div className="crosshair crosshair-one" /><div className="crosshair crosshair-two" />
               <div className="hud-corner hud-tl"><span>SYS / CORE</span><b>01.001</b></div>
@@ -164,11 +184,13 @@ function App() {
             <div className="globe-footer"><span><i /> SINAL DO NÚCLEO</span><b>ESTÁVEL</b><span className="footer-divider" /><span>LATÊNCIA LOCAL</span><b>—</b></div>
           </div>
           <div className="lower-grid">
-            <div className="panel map-panel"><div className="panel-heading"><div><small>03 / CONECTIVIDADE</small><h2>REDE DE SISTEMAS</h2></div><Network size={17} /></div><div className="network-visual"><div className="network-node node-main"><Atom /></div><div className="network-node node-a"><BrainCircuit /></div><div className="network-node node-b"><Database /></div><div className="network-node node-c"><Workflow /></div><div className="network-node node-d"><Code2 /></div><div className="network-line line-a" /><div className="network-line line-b" /><div className="network-line line-c" /><div className="network-line line-d" /></div><div className="map-caption">TOPOLOGIA DO ECOSSISTEMA <span>MAPA CONCEITUAL</span></div></div>
+            <div className="panel map-panel"><div className="panel-heading"><div><small>03 / CONECTIVIDADE</small><h2>REDE DE SISTEMAS</h2></div><Network size={17} /></div><div className="network-visual"><div className="network-node node-main"><Atom /></div><div className="network-node node-a"><Cpu /></div><div className="network-node node-b"><Database /></div><div className="network-node node-c"><Workflow /></div><div className="network-node node-d"><Code2 /></div><div className="network-line line-a" /><div className="network-line line-b" /><div className="network-line line-c" /><div className="network-line line-d" /></div><div className="map-caption">TOPOLOGIA DO ECOSSISTEMA <span>MAPA CONCEITUAL</span></div></div>
             <div className="panel activity-panel"><div className="panel-heading"><div><small>04 / REGISTRO DE EVENTOS</small><h2>ATIVIDADE RECENTE</h2></div><Activity size={17} /></div><div className="event-list">{events.map((event, i) => <div className="event" key={event + i}><span className={i === 0 ? "event-dot bright" : "event-dot"} /><small>{new Date().toLocaleTimeString("pt-BR", { hour12: false })}</small><p>{event}</p></div>)}</div></div>
           </div>
         </section>
 
+
+          </>}
         <aside className="right-column">
           <div className="panel telemetry-panel"><div className="panel-heading"><div><small>05 / TELEMETRIA</small><h2>SISTEMA EM TEMPO REAL</h2></div><Activity size={17} /></div><div className="metric-grid"><Metric label="CPU LOCAL" value="—" /><Metric label="GPU LOCAL" value="—" tone="gold" /><Metric label="MEMÓRIA" value="—" tone="violet" /><Metric label="REDE" value="—" /></div><div className="telemetry-chart"><div className="chart-grid" /><svg viewBox="0 0 320 80" preserveAspectRatio="none" aria-label="Gráfico ilustrativo"><polyline points="0,60 18,55 32,61 48,42 62,50 78,35 94,46 110,31 126,39 142,25 158,34 174,18 190,30 206,24 222,39 238,19 254,27 270,11 288,21 304,8 320,15" /></svg></div><div className="chart-legend"><span>SINAL ILUSTRATIVO</span><b>DADOS DEMONSTRATIVOS</b></div></div>
           <div className="panel security-panel"><div className="panel-heading"><div><small>06 / DEFESA DIGITAL</small><h2>SEGURANÇA</h2></div><ShieldCheck size={18} /></div><div className="security-core"><div className="shield-orb"><ShieldCheck size={30} /></div><div><b>CAMADA VISUAL</b><small>SEM CONEXÃO DE SEGURANÇA REAL</small></div></div><div className="security-list"><span><i /> Interface carregada</span><span><i /> Sem credenciais armazenadas</span><span><i /> Backend ainda não conectado</span></div></div>
@@ -176,18 +198,6 @@ function App() {
         </aside>
       </section>
 
-      {selectedAgent && <div className="agent-modal-backdrop" role="presentation" onClick={() => setSelectedAgent(null)}>
-        <section className="agent-modal panel" role="dialog" aria-modal="true" aria-labelledby="agent-modal-title" onClick={event => event.stopPropagation()}>
-          <button className="agent-modal-close icon-button" onClick={() => setSelectedAgent(null)} aria-label="Fechar detalhes"><X size={19} /></button>
-          <div className={`agent-modal-symbol ${selectedAgent.color}`}><Bot size={27} /></div>
-          <small className="modal-kicker">AETHER AGENT / PERFIL DEMONSTRATIVO</small>
-          <h2 id="agent-modal-title">{selectedAgent.name}</h2>
-          <p>{selectedAgent.role}</p>
-          <div className="modal-status"><span>ESTADO DO MÓDULO</span><b>REPRESENTAÇÃO VISUAL</b></div>
-          <div className="modal-note">Este agente faz parte do conceito do AETHER. Ainda não executa tarefas nem está conectado a um modelo de inteligência artificial.</div>
-          <button className="modal-confirm" onClick={() => setSelectedAgent(null)}>VOLTAR À CENTRAL</button>
-        </section>
-      </div>}
       <footer className="command-dock">
         <div className="terminal-panel"><div className="dock-title"><span><Terminal size={14} /> COMMAND TERMINAL</span><small>LOCAL INPUT</small></div><div className="terminal-lines"><p><i>&gt;</i> AETHER interface initialized</p><p><i>&gt;</i> Awaiting authorized operator input</p></div><form onSubmit={event => { event.preventDefault(); runCommand(); }}><span>›</span><input value={command} onChange={event => setCommand(event.target.value)} placeholder="Digite um comando de demonstração..." aria-label="Comando de demonstração" /><button type="submit" aria-label="Enviar comando"><Command size={16} /></button></form></div>
         <div className="dock-center"><div className="dock-emblem"><Orbit size={27} /></div><b>AETHER</b><small>COMMAND INTERFACE</small></div>

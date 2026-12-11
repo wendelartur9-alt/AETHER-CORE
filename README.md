@@ -1,6 +1,13 @@
-# AETHER CORE — Global Intelligence System
+# AETHER CORE — Central de Comando
 
-Central de comando experimental para um ecossistema de inteligência artificial.
+Interface experimental de uma central de comando modular, construída com React, TypeScript e Vite.
+
+## Decisões atuais do projeto
+- Sem login, cadastro, senha ou autenticação.
+- Sem módulo ADMIN ou conta de proprietário.
+- Sem integração com Supabase nesta versão.
+- Sem inteligência artificial integrada.
+- A interface é um protótipo; indicadores e eventos demonstrativos não representam serviços reais conectados.
 
 ## Stack
 - React + TypeScript
@@ -19,8 +26,8 @@ npm run dev
 npm run build
 ```
 
-## Estado atual
-A versão 0.1.0 entrega a fundação visual, navegação da central e perfis interativos dos seis agentes conceituais. Métricas, agentes, segurança e telemetria exibidos nesta etapa são elementos demonstrativos; ainda não representam serviços reais conectados. Os perfis dos agentes explicam suas funções previstas e deixam explícito que não executam tarefas nesta versão. A integração com backend, autenticação, banco de dados e modelos de IA será desenvolvida nas próximas fases.
+## Publicação
+O projeto é publicado pelo GitHub Actions em GitHub Pages.
 
 ## Identidade visual
-Preto obsidiana, azul elétrico e dourado metálico, com inspiração em centrais de comando cinematográficas e interface holográfica própria.
+Preto obsidiana, azul elétrico e dourado metálico, com inspiração em uma central de comando futurista e interface holográfica própria.

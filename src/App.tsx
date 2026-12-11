@@ -44,7 +44,7 @@ function CodeWorkspace() {
   const [css, setCss] = useState('body { margin: 0; font-family: system-ui; background: #050b14; color: #dcecff; }\n.demo { padding: 32px; }\nh1 { color: #45c8ff; }\nbutton { padding: 10px 14px; border: 1px solid #35baff; border-radius: 8px; background: #0b2940; color: white; cursor: pointer; }');
   const [js, setJs] = useState('console.log("AETHER: JavaScript iniciado");');
   const [showPreview, setShowPreview] = useState(true);
-  const source = html + "\\n<style>\\n" + css + "\\n</style>\\n<script>\\n" + js.replace(/<\\/script/gi, "<\\\\/script") + "\\n</script>";
+  const source = html + "\n<style>\n" + css + "\n</style>\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n</script>";
   const value = tab === "html" ? html : tab === "css" ? css : js;
   const update = tab === "html" ? setHtml : tab === "css" ? setCss : setJs;
   return <section className="panel code-workspace">

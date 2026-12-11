@@ -23,7 +23,7 @@ const agents = [
   { name: "ORION", role: "Engenharia de software", color: "violet", value: "VISUAL", level: "99%" },
   { name: "SENTINEL", role: "Segurança e proteção", color: "cyan", value: "VISUAL", level: "100%" },
   { name: "VECTOR", role: "Análise e otimização", color: "blue", value: "VISUAL", level: "96%" },
-  { name: "ECHO", role: "Comunicação e organização", color: "gold", value: "96%" }
+  { name: "ECHO", role: "Comunicação e organização", color: "gold", value: "VISUAL", level: "96%" }
 ];
 
 function Metric({ label, value, unit, tone = "cyan" }: { label: string; value: string; unit?: string; tone?: string }) {

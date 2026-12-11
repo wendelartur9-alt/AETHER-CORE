@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Activity, Aperture, Atom, Bell, Bot, BrainCircuit, ChevronDown,
-  CircleHelp, Code2, Command, Cpu, Database, Gauge, Globe2, LockKeyhole,
+  CircleHelp, Clock3, Code2, Command, Cpu, Database, Gauge, Globe2, LockKeyhole,
   Menu, MessageSquare, Network, Orbit, Radio, Search, Settings, ShieldCheck,
   Sparkles, Terminal, Workflow, X, Zap
 } from "lucide-react";
@@ -51,7 +51,7 @@ function App() {
   };
 
   const current = modules.find(item => item.key === active)!;
-  const dateLabel = new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "2-digit", month: "short", year: "numeric" }).format(clock);
+  const dateLabel = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }).format(clock);
 
   return (
     <main className="command-center">
@@ -65,7 +65,7 @@ function App() {
         <nav className="top-nav">
           {modules.map(item => <button key={item.key} className={active === item.key ? "active" : ""} onClick={() => setActive(item.key)}>{item.key}</button>)}
         </nav>
-        <div className="top-meta"><div className="clock"><b>{clock.toLocaleTimeString("pt-BR", { hour12: false })}</b><small>{dateLabel}</small></div><span className="system-live demo-live"><i /> MODO DEMONSTRAÇÃO</span><button className="icon-button" aria-label="Notificações"><Bell size={18} /><em /></button><button className="avatar" aria-label="Perfil">W</button></div>
+        <div className="top-meta"><span className="system-live demo-live"><i /> MODO DEMONSTRAÇÃO</span><button className="icon-button" aria-label="Notificações"><Bell size={18} /><em /></button><button className="avatar" aria-label="Perfil">W</button></div>
       </header>
 
       <div className={`mobile-drawer ${menuOpen ? "open" : ""}`}>
@@ -94,7 +94,7 @@ function App() {
                     <span><b>AETHER</b><small>GLOBAL INTELLIGENCE SYSTEM</small></span>
                   </button>
                   <div className="core-ethics"><ShieldCheck size={13} /><span>AI ETHICS</span><small>RESPONSIBLE INTELLIGENCE</small></div>
-                  <div className="core-datetime"><b>{clock.toLocaleTimeString("pt-BR", { hour12: false })}</b><small>{dateLabel}</small></div>
+                  <div className="core-datetime" role="group" aria-label="Data e horário local"><span className="datetime-label"><Clock3 size={10}/> HORÁRIO LOCAL</span><b>{clock.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })}</b><small>{dateLabel}</small></div>
                 </div>
                 <nav className="core-navigation" aria-label="Navegação da central">
                   {modules.map(item => <button key={item.key} className={active === item.key ? "active" : ""} onClick={() => setActive(item.key)}><item.icon size={13}/><span>{item.key}</span></button>)}

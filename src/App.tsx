@@ -1,0 +1,120 @@
+import { useEffect, useState } from "react";
+import {
+  Activity, Aperture, Atom, Bell, Bot, BrainCircuit, ChevronDown,
+  CircleHelp, Code2, Command, Cpu, Database, Gauge, Globe2, LockKeyhole,
+  Menu, MessageSquare, Network, Orbit, Radio, Search, Settings, ShieldCheck,
+  Sparkles, Terminal, Workflow, X, Zap
+} from "lucide-react";
+
+type ModuleKey = "CORE" | "AGENTS" | "FLOW" | "CODE" | "ANALYTICS" | "SYSTEM";
+
+const modules: { key: ModuleKey; label: string; icon: typeof Atom }[] = [
+  { key: "CORE", label: "Núcleo central", icon: Atom },
+  { key: "AGENTS", label: "Rede de agentes", icon: Bot },
+  { key: "FLOW", label: "Automações", icon: Workflow },
+  { key: "CODE", label: "Desenvolvimento", icon: Code2 },
+  { key: "ANALYTICS", label: "Inteligência de dados", icon: Activity },
+  { key: "SYSTEM", label: "Sistema", icon: Settings }
+];
+
+const agents = [
+  { name: "ATLAS", role: "Pesquisa estratégica", color: "cyan", value: "98%" },
+  { name: "NOVA", role: "Criatividade e design", color: "gold", value: "97%" },
+  { name: "ORION", role: "Engenharia de software", color: "violet", value: "99%" },
+  { name: "SENTINEL", role: "Segurança e proteção", color: "cyan", value: "100%" },
+  { name: "VECTOR", role: "Análise e otimização", color: "blue", value: "96%" },
+  { name: "ECHO", role: "Comunicação e organização", color: "gold", value: "96%" }
+];
+
+function Metric({ label, value, unit, tone = "cyan" }: { label: string; value: string; unit?: string; tone?: string }) {
+  return <div className="metric"><span>{label}</span><strong className={tone}>{value}<small>{unit}</small></strong></div>;
+}
+
+function App() {
+  const [active, setActive] = useState<ModuleKey>("CORE");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [command, setCommand] = useState("");
+  const [clock, setClock] = useState(new Date());
+  const [events, setEvents] = useState(["Núcleo visual inicializado.", "Seis agentes carregados em modo de demonstração.", "Painel de comando pronto."]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const runCommand = () => {
+    const value = command.trim();
+    if (!value) return;
+    setEvents(current => [`Comando recebido: ${value}`, ...current].slice(0, 5));
+    setCommand("");
+  };
+
+  const current = modules.find(item => item.key === active)!;
+  const dateLabel = new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "2-digit", month: "short", year: "numeric" }).format(clock);
+
+  return (
+    <main className="command-center">
+      <div className="ambient ambient-one" /><div className="ambient ambient-two" />
+      <header className="topbar">
+        <button className="mobile-menu icon-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Abrir menu">{menuOpen ? <X /> : <Menu />}</button>
+        <a className="brand" href="#" onClick={() => setActive("CORE")}>
+          <span className="brand-mark"><Aperture size={29} /></span>
+          <span><b>AETHER</b><small>GLOBAL INTELLIGENCE SYSTEM</small></span>
+        </a>
+        <nav className="top-nav">
+          {modules.map(item => <button key={item.key} className={active === item.key ? "active" : ""} onClick={() => setActive(item.key)}>{item.key}</button>)}
+        </nav>
+        <div className="top-meta"><div className="clock"><b>{clock.toLocaleTimeString("pt-BR", { hour12: false })}</b><small>{dateLabel}</small></div><span className="system-live"><i /> TODOS OS SISTEMAS</span><button className="icon-button" aria-label="Notificações"><Bell size={18} /><em /></button><button className="avatar" aria-label="Perfil">W</button></div>
+      </header>
+
+      <div className={`mobile-drawer ${menuOpen ? "open" : ""}`}>
+        {modules.map(item => <button key={item.key} onClick={() => { setActive(item.key); setMenuOpen(false); }}><item.icon size={17} />{item.label}</button>)}
+      </div>
+
+      <section className="status-strip">
+        <span><i className="pulse-dot" /> CENTRAL OPERACIONAL</span><span>AMBIENTE: LOCAL / DEMONSTRAÇÃO</span><span>PROTOCOLO AETHER-01</span><span className="status-secure"><LockKeyhole size={12} /> CAMADA VISUAL SEGURA</span>
+      </section>
+
+      <section className="workspace">
+        <aside className="panel agent-panel">
+          <div className="panel-heading"><div><small>01 / INTELIGÊNCIA DISTRIBUÍDA</small><h2>AGENT NETWORK</h2></div><span className="tiny-live">06 NÓS</span></div>
+          <div className="agent-list">{agents.map((agent, index) => <div className="agent-row" key={agent.name}><div className={`agent-symbol ${agent.color}`}>{index === 0 ? <Globe2 /> : index === 1 ? <Sparkles /> : index === 2 ? <Code2 /> : index === 3 ? <ShieldCheck /> : index === 4 ? <Gauge /> : <Radio />}</div><div className="agent-info"><b>{agent.name}</b><small>{agent.role}</small><div className="agent-track"><i style={{ width: agent.value }} /></div></div><strong>{agent.value}</strong></div>)}</div>
+          <div className="panel-foot"><span className="green-dot" /> AGENTES EM ESPERA <b>PRONTOS</b></div>
+        </aside>
+
+        <section className="center-column">
+          <div className="panel globe-panel">
+            <div className="panel-heading"><div><small>02 / VISÃO OPERACIONAL</small><h2>{active === "CORE" ? "CENTRAL DE INTELIGÊNCIA" : current.label.toUpperCase()}</h2></div><span className="coordinate">NÚCLEO // 001</span></div>
+            <div className="globe-stage">
+              <div className="orbit orbit-a" /><div className="orbit orbit-b" /><div className="orbit orbit-c" />
+              <div className="globe-halo" /><div className="globe"><div className="globe-grid" /><div className="globe-shine" /></div>
+              <div className="core-label"><span><i /> CORE SIGNAL</span><b>AETHER</b><small>INTELLIGENCE ENGINE</small></div>
+              <div className="orbit-tag tag-one"><Network size={13} /> REDE SINCRONIZADA</div><div className="orbit-tag tag-two"><Zap size={13} /> NÚCLEO ATIVO</div>
+              <div className="crosshair crosshair-one" /><div className="crosshair crosshair-two" />
+            </div>
+            <div className="globe-footer"><span><i /> SINAL DO NÚCLEO</span><b>ESTÁVEL</b><span className="footer-divider" /><span>LATÊNCIA LOCAL</span><b>—</b></div>
+          </div>
+          <div className="lower-grid">
+            <div className="panel map-panel"><div className="panel-heading"><div><small>03 / CONECTIVIDADE</small><h2>REDE DE SISTEMAS</h2></div><Network size={17} /></div><div className="network-visual"><div className="network-node node-main"><Atom /></div><div className="network-node node-a"><BrainCircuit /></div><div className="network-node node-b"><Database /></div><div className="network-node node-c"><Workflow /></div><div className="network-node node-d"><Code2 /></div><div className="network-line line-a" /><div className="network-line line-b" /><div className="network-line line-c" /><div className="network-line line-d" /></div><div className="map-caption">TOPOLOGIA DE MÓDULOS <span>VISUALIZAÇÃO ILUSTRATIVA</span></div></div>
+            <div className="panel activity-panel"><div className="panel-heading"><div><small>04 / REGISTRO DE EVENTOS</small><h2>ATIVIDADE RECENTE</h2></div><Activity size={17} /></div><div className="event-list">{events.map((event, i) => <div className="event" key={event + i}><span className={i === 0 ? "event-dot bright" : "event-dot"} /><small>{clock.toLocaleTimeString("pt-BR", { hour12: false })}</small><p>{event}</p></div>)}</div></div>
+          </div>
+        </section>
+
+        <aside className="right-column">
+          <div className="panel telemetry-panel"><div className="panel-heading"><div><small>05 / TELEMETRIA</small><h2>SISTEMA EM TEMPO REAL</h2></div><Activity size={17} /></div><div className="metric-grid"><Metric label="CPU LOCAL" value="—" /><Metric label="GPU LOCAL" value="—" tone="gold" /><Metric label="MEMÓRIA" value="—" tone="violet" /><Metric label="REDE" value="—" /></div><div className="telemetry-chart"><div className="chart-grid" /><svg viewBox="0 0 320 80" preserveAspectRatio="none" aria-label="Gráfico ilustrativo"><polyline points="0,60 18,55 32,61 48,42 62,50 78,35 94,46 110,31 126,39 142,25 158,34 174,18 190,30 206,24 222,39 238,19 254,27 270,11 288,21 304,8 320,15" /></svg></div><div className="chart-legend"><span>FLUXO DE SINAL</span><b>DADOS DEMONSTRATIVOS</b></div></div>
+          <div className="panel security-panel"><div className="panel-heading"><div><small>06 / DEFESA DIGITAL</small><h2>SEGURANÇA</h2></div><ShieldCheck size={18} /></div><div className="security-core"><div className="shield-orb"><ShieldCheck size={30} /></div><div><b>CAMADA VISUAL</b><small>SEM CONEXÃO DE SEGURANÇA REAL</small></div></div><div className="security-list"><span><i /> Interface carregada</span><span><i /> Sem credenciais armazenadas</span><span><i /> Backend ainda não conectado</span></div></div>
+          <div className="panel resources-panel"><div className="panel-heading"><div><small>07 / CAPACIDADE</small><h2>RECURSOS</h2></div><Cpu size={17} /></div>{["Processamento visual","Armazenamento","Conectividade"].map(label => <div className="resource" key={label}><span>{label}</span><b>AGUARDANDO BACKEND</b><div><i /></div></div>)}</div>
+        </aside>
+      </section>
+
+      <footer className="command-dock">
+        <div className="terminal-panel"><div className="dock-title"><span><Terminal size={14} /> COMMAND TERMINAL</span><small>LOCAL INPUT</small></div><div className="terminal-lines"><p><i>&gt;</i> AETHER interface initialized</p><p><i>&gt;</i> Awaiting authorized operator input</p></div><form onSubmit={event => { event.preventDefault(); runCommand(); }}><span>›</span><input value={command} onChange={event => setCommand(event.target.value)} placeholder="Digite um comando de demonstração..." aria-label="Comando de demonstração" /><button type="submit" aria-label="Enviar comando"><Command size={16} /></button></form></div>
+        <div className="dock-center"><div className="dock-emblem"><Orbit size={27} /></div><b>AETHER</b><small>COMMAND INTERFACE</small></div>
+        <div className="operation-panel"><div className="dock-title"><span><Gauge size={14} /> MODO DE OPERAÇÃO</span><small>V1 / PREVIEW</small></div><div className="operation-mode"><div className="mode-icon"><Aperture size={22} /></div><div><b>AMBIENTE DE PRÉ-VISUALIZAÇÃO</b><small>FUNÇÕES REAIS SERÃO CONECTADAS NAS PRÓXIMAS FASES</small></div></div><div className="mode-bars"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div></div>
+      </footer>
+      <div className="bottom-line"><span>AETHER SYSTEMS <b>V0.1.0</b></span><span>INTERFACE DE DEMONSTRAÇÃO · SEM TELEMETRIA REAL</span><span>IMAGINE <i>•</i> CRIE <i>•</i> EVOLUA</span></div>
+    </main>
+  );
+}
+
+export default App;

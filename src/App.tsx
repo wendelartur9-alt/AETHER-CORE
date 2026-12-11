@@ -12,7 +12,7 @@ const modules: { key: ModuleKey; label: string; icon: typeof Atom }[] = [
   { key: "FLOW", label: "Automações", icon: Workflow },
   { key: "CODE", label: "Desenvolvimento", icon: Code2 },
   { key: "PYTHON", label: "Python", icon: Terminal },
-  { key: "ANALYTICS", label: "Inteligência de dados", icon: Activity },
+  { key: "ANALYTICS", label: "Análise de dados", icon: Activity },
   { key: "SYSTEM", label: "Sistema", icon: Settings }
 ];
 
@@ -107,7 +107,7 @@ function loadPythonRuntime(): Promise<PyodideRuntime> {
       script.onload = start;
       script.onerror = () => reject(new Error("Não foi possível baixar Python. Verifique a conexão e tente novamente."));
       document.head.appendChild(script);
-    });
+    }).catch(error => { pythonRuntimePromise = null; throw error; });
   }
   return pythonRuntimePromise;
 }
@@ -187,7 +187,7 @@ function App() {
         <button className="mobile-menu icon-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Abrir menu">{menuOpen ? <X /> : <Menu />}</button>
         <a className="brand" href="#" onClick={() => setActive("CORE")}>
           <span className="brand-mark"><Aperture size={29} /></span>
-          <span><b>AETHER</b><small>GLOBAL INTELLIGENCE SYSTEM</small></span>
+          <span><b>AETHER</b><small>GLOBAL COMMAND WORKSPACE</small></span>
         </a>
         <nav className="top-nav">
           {modules.map(item => <button key={item.key} className={active === item.key ? "active" : ""} onClick={() => setActive(item.key)}>{item.key}</button>)}
@@ -219,13 +219,13 @@ function App() {
           {active === "CODE" ? <CodeWorkspace /> : active === "PYTHON" ? <PythonWorkspace /> : <>
 
           <div className="panel globe-panel">
-            <div className="panel-heading"><div><small>02 / VISÃO OPERACIONAL</small><h2>{active === "CORE" ? "CENTRAL DE INTELIGÊNCIA" : current.label.toUpperCase()}</h2></div><span className="coordinate">NÚCLEO // 001</span></div>
+            <div className="panel-heading"><div><small>02 / VISÃO OPERACIONAL</small><h2>{active === "CORE" ? "CENTRAL OPERACIONAL" : current.label.toUpperCase()}</h2></div><span className="coordinate">NÚCLEO // 001</span></div>
             <div className="globe-stage">
               <div className="core-interface">
                 <div className="core-brandline">
                   <button className="core-brand" onClick={() => setActive("CORE")} aria-label="Voltar ao núcleo AETHER">
                     <span className="core-brand-mark"><Aperture size={22} /></span>
-                    <span><b>AETHER</b><small>GLOBAL INTELLIGENCE SYSTEM</small></span>
+                    <span><b>AETHER</b><small>GLOBAL COMMAND WORKSPACE</small></span>
                   </button>
                   <div className="core-ethics"><ShieldCheck size={13} /><span>PRIVACIDADE</span><small>SEM CONTAS / SEM IA</small></div>
                   <CoreDateTime />
@@ -252,7 +252,7 @@ function App() {
                 <small>CORE / TELEMETRY</small><b>SISTEMA LOCAL</b><div className="embedded-bars"><i /><i /><i /><i /><i /><i /><i /></div><span>STATUS: DEMONSTRAÇÃO</span><span>BACKEND: DESCONECTADO</span>
               </div>
               <div className="embedded-info embedded-info-bottom">
-                <small>INTELLIGENCE MATRIX</small><b>{current.label.toUpperCase()}</b><span>SELECIONE UMA ESFERA FLUTUANTE PARA ACESSAR UM SETOR</span>
+                <small>SYSTEM MATRIX</small><b>{current.label.toUpperCase()}</b><span>SELECIONE UMA ESFERA FLUTUANTE PARA ACESSAR UM SETOR</span>
               </div>
               <div className="command-room" aria-hidden="true">
                 <div className="room-ceiling"><span /><i /><b /></div>

@@ -101,6 +101,11 @@ function App() {
                 </nav>
                 <div className="core-statusline"><span><i/> CENTRAL OPERACIONAL</span><span>PROTOCOLO AETHER-01</span><span><LockKeyhole size={10}/> CAMADA VISUAL SEGURA</span><span>MODO DEMONSTRAÇÃO</span></div>
               </div>
+              <div className="core-particles" aria-hidden="true">
+                {Array.from({ length: 18 }, (_, index) => <i key={index} className={`core-particle particle-${index + 1}`} />)}
+              </div>
+              <div className="core-energy-rings" aria-hidden="true"><i /><i /><i /></div>
+              <div className="core-scan-grid" aria-hidden="true" />
               <div className="sector-orbits" aria-label="Setores da central de inteligência">
                 {modules.slice(1).map((item, index) => <button type="button" key={item.key} className={`sector-orb sector-orb-${index + 1} ${active === item.key ? "selected" : ""}`} onClick={() => setActive(item.key)} aria-label={item.label}>
                   <span className="sector-orb-ring" /><item.icon size={22} /><b>{item.key}</b><small>{item.label}</small>

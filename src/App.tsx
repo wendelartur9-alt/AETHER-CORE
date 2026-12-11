@@ -30,18 +30,30 @@ function Metric({ label, value, unit, tone = "cyan" }: { label: string; value: s
   return <div className="metric"><span>{label}</span><strong className={tone}>{value}<small>{unit}</small></strong></div>;
 }
 
-function App() {
-  const [active, setActive] = useState<ModuleKey>("CORE");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [command, setCommand] = useState("");
-  const [clock, setClock] = useState(new Date());
-  const [selectedAgent, setSelectedAgent] = useState<(typeof agents)[number] | null>(null);
-  const [events, setEvents] = useState(["Núcleo visual inicializado.", "Seis agentes carregados em modo de demonstração.", "Painel de comando pronto."]);
-
+function CoreDateTime() {
+  const [clock, setClock] = useState(() => new Date());
   useEffect(() => {
     const timer = window.setInterval(() => setClock(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+  const dateLabel = new Intl.DateTimeFormat("pt-BR", {
+    weekday: "long", day: "2-digit", month: "long", year: "numeric"
+  }).format(clock);
+  return (
+    <div className="core-datetime" role="group" aria-label="Data e horário local">
+      <span className="datetime-label"><Clock3 size={10}/> HORÁRIO LOCAL</span>
+      <b>{clock.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })}</b>
+      <small>{dateLabel}</small>
+    </div>
+  );
+}
+
+function App() {
+  const [active, setActive] = useState<ModuleKey>("CORE");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [command, setCommand] = useState("");
+  const [selectedAgent, setSelectedAgent] = useState<(typeof agents)[number] | null>(null);
+  const [events, setEvents] = useState(["Núcleo visual inicializado.", "Seis agentes carregados em modo de demonstração.", "Painel de comando pronto."]);
 
   const runCommand = () => {
     const value = command.trim();
@@ -51,7 +63,6 @@ function App() {
   };
 
   const current = modules.find(item => item.key === active)!;
-  const dateLabel = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }).format(clock);
 
   return (
     <main className="command-center">
@@ -94,7 +105,7 @@ function App() {
                     <span><b>AETHER</b><small>GLOBAL INTELLIGENCE SYSTEM</small></span>
                   </button>
                   <div className="core-ethics"><ShieldCheck size={13} /><span>AI ETHICS</span><small>RESPONSIBLE INTELLIGENCE</small></div>
-                  <div className="core-datetime" role="group" aria-label="Data e horário local"><span className="datetime-label"><Clock3 size={10}/> HORÁRIO LOCAL</span><b>{clock.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })}</b><small>{dateLabel}</small></div>
+                  <CoreDateTime />
                 </div>
                 <nav className="core-navigation" aria-label="Navegação da central">
                   {modules.map(item => <button key={item.key} className={active === item.key ? "active" : ""} onClick={() => setActive(item.key)}><item.icon size={13}/><span>{item.key}</span></button>)}
@@ -154,7 +165,7 @@ function App() {
           </div>
           <div className="lower-grid">
             <div className="panel map-panel"><div className="panel-heading"><div><small>03 / CONECTIVIDADE</small><h2>REDE DE SISTEMAS</h2></div><Network size={17} /></div><div className="network-visual"><div className="network-node node-main"><Atom /></div><div className="network-node node-a"><BrainCircuit /></div><div className="network-node node-b"><Database /></div><div className="network-node node-c"><Workflow /></div><div className="network-node node-d"><Code2 /></div><div className="network-line line-a" /><div className="network-line line-b" /><div className="network-line line-c" /><div className="network-line line-d" /></div><div className="map-caption">TOPOLOGIA DO ECOSSISTEMA <span>MAPA CONCEITUAL</span></div></div>
-            <div className="panel activity-panel"><div className="panel-heading"><div><small>04 / REGISTRO DE EVENTOS</small><h2>ATIVIDADE RECENTE</h2></div><Activity size={17} /></div><div className="event-list">{events.map((event, i) => <div className="event" key={event + i}><span className={i === 0 ? "event-dot bright" : "event-dot"} /><small>{clock.toLocaleTimeString("pt-BR", { hour12: false })}</small><p>{event}</p></div>)}</div></div>
+            <div className="panel activity-panel"><div className="panel-heading"><div><small>04 / REGISTRO DE EVENTOS</small><h2>ATIVIDADE RECENTE</h2></div><Activity size={17} /></div><div className="event-list">{events.map((event, i) => <div className="event" key={event + i}><span className={i === 0 ? "event-dot bright" : "event-dot"} /><small>{new Date().toLocaleTimeString("pt-BR", { hour12: false })}</small><p>{event}</p></div>)}</div></div>
           </div>
         </section>
 

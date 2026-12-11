@@ -111,7 +111,8 @@ button { padding: 10px 14px; border: 1px solid #35baff; border-radius: 8px; back
     </div>
     <label className="code-editor-label"><FileCode2 size={14}/> {tab.toUpperCase()} — EDITOR</label>
     <textarea className="code-editor" spellCheck={false} value={value} onChange={event => update(event.target.value)} aria-label={`Código ${tab.toUpperCase()}`} />
-    {tab === "ts" && <div className="python-runtime-note"><span className="green-dot" /> TypeScript é convertido para JavaScript no navegador. {tsStatus} A conversão não substitui uma verificação completa de tipos.</div>}\n    <div className="code-workspace-footer"><span>{tab === "ts" ? "TYPESCRIPT → JAVASCRIPT · EXECUÇÃO NO IFRAME" : "EXECUÇÃO ISOLADA NO NAVEGADOR"}</span><button onClick={() => tab === "ts" ? void compileTypeScript() : setShowPreview(true)}><Play size={14}/> {tab === "ts" ? "COMPILAR E EXECUTAR" : "ATUALIZAR PRÉVIA"}</button></div>
+    {tab === "ts" && <div className="python-runtime-note"><span className="green-dot" /> TypeScript é convertido para JavaScript no navegador. {tsStatus} A conversão não substitui uma verificação completa de tipos.</div>}
+    <div className="code-workspace-footer"><span>{tab === "ts" ? "TYPESCRIPT → JAVASCRIPT · EXECUÇÃO NO IFRAME" : "EXECUÇÃO ISOLADA NO NAVEGADOR"}</span><button onClick={() => tab === "ts" ? void compileTypeScript() : setShowPreview(true)}><Play size={14}/> {tab === "ts" ? "COMPILAR E EXECUTAR" : "ATUALIZAR PRÉVIA"}</button></div>
     {showPreview && <div className="code-preview-wrap"><div className="code-preview-heading">PRÉ-VISUALIZAÇÃO <span>IFRAME SANDBOX</span></div><iframe title="Prévia do projeto HTML" className="code-preview" sandbox="allow-scripts" srcDoc={source} /></div>}
   </section>;
 }

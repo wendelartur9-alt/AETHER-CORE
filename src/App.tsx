@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   Activity, Aperture, Atom, Bell, ChevronDown, Clock3, Code2, Command, Cpu, Download,
   Database, Eye, FileCode2, Gauge, LockKeyhole, Menu, Network, Orbit, Play,
@@ -205,7 +205,7 @@ function FlowWorkspace() {
   const [action, setAction] = useState("log");
   const [feedback, setFeedback] = useState("Crie uma regra e execute quando desejar.");
   useEffect(() => { localStorage.setItem(FLOW_STORAGE, JSON.stringify(rules)); }, [rules]);
-  const addRule = (event: React.FormEvent) => {
+  const addRule = (event: FormEvent) => {
     event.preventDefault();
     const clean = name.trim();
     if (!clean) return;
@@ -220,6 +220,7 @@ function FlowWorkspace() {
     recordAetherEvent(result);
     setFeedback(result + " — " + new Date().toLocaleTimeString("pt-BR"));
   };
+  useEffect(() => { rules.filter(rule => rule.enabled && rule.trigger === "open").forEach(runRule); }, []);
   return <section className="panel tool-workspace">
     <div className="panel-heading"><div><small>FLOW / AUTOMAÇÃO LOCAL</small><h2>CONSTRUTOR DE FLUXOS</h2></div><span className="tiny-live">SEM IA</span></div>
     <p className="workspace-intro">Monte regras simples que ficam salvas neste navegador. Elas são executadas manualmente; não rodam em segundo plano.</p>
@@ -227,14 +228,14 @@ function FlowWorkspace() {
       <label>NOME DA REGRA<input value={name} onChange={e => setName(e.target.value)} placeholder="Ex.: Revisar projeto" maxLength={60} /></label>
       <div className="flow-fields">
         <label>GATILHO<select value={trigger} onChange={e => setTrigger(e.target.value)}><option value="manual">Execução manual</option><option value="open">Ao abrir o fluxo</option></select></label>
-        <label>AÇÃO<select value={action} onChange={e => setAction(e.target.value)}><option value="log">Adicionar ao registro</option><option value="notify">Exibir notificação local</option></select></label>
+        <label>AÇÃO<select value={action} onChange={e => setAction(e.target.value)}><option value="log">Adicionar ao registro</option><option value="notify">Exibir aviso no fluxo</option></select></label>
       </div>
       <button className="tool-primary" type="submit" disabled={!name.trim()}>＋ CRIAR REGRA</button>
     </form>
     <div className="tool-feedback"><i />{feedback}</div>
     <div className="tool-list-heading"><b>REGRAS SALVAS</b><span>{rules.length} REGRA(S)</span></div>
     {rules.length === 0 ? <div className="tool-empty">Nenhuma regra criada. Adicione sua primeira automação acima.</div> : <div className="flow-rule-list">{rules.map(rule => <article className="flow-rule" key={rule.id}>
-      <div><b>{rule.name}</b><small>{rule.trigger === "manual" ? "MANUAL" : "AO ABRIR"} · {rule.action === "notify" ? "NOTIFICAÇÃO LOCAL" : "REGISTRO LOCAL"}</small></div>
+      <div><b>{rule.name}</b><small>{rule.trigger === "manual" ? "MANUAL" : "AO ABRIR"} · {rule.action === "notify" ? "AVISO NO FLUXO" : "REGISTRO LOCAL"}</small></div>
       <button type="button" onClick={() => runRule(rule)} disabled={!rule.enabled}>EXECUTAR</button>
       <button type="button" className="tool-muted" onClick={() => setRules(current => current.filter(item => item.id !== rule.id))}>REMOVER</button>
     </article>)}</div>}

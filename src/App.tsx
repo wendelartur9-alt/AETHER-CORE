@@ -149,7 +149,7 @@ function loadPythonRuntime(): Promise<PyodideRuntime> {
   return pythonRuntimePromise!;
 }
 function PythonWorkspace() {
-  const [code, setCode] = useState('nome = "AETHER"\nprint(f"Olá, {nome}!")\n\nfor numero in range(1, 4):\n    print(f"Execução Python: {numero}")');
+  const [code, setCode] = useState(() => localStorage.getItem("aether.code.python") || 'nome = "AETHER"\nprint(f"Olá, {nome}!")\n\nfor numero in range(1, 4):\n    print(f"Execução Python: {numero}")');
   const [output, setOutput] = useState("O resultado da execução aparecerá aqui.");
   const [status, setStatus] = useState("CARREGANDO");
   const [runtime, setRuntime] = useState<PyodideRuntime | null>(null);

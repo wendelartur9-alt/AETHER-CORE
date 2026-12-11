@@ -41,7 +41,7 @@ function CoreDateTime() {
 
 function CodeWorkspace() {
   const [tab, setTab] = useState<"html" | "css" | "js">("html");
-  const [html, setHtml] = useState(\`<!doctype html>
+  const [html, setHtml] = useState(`<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -55,19 +55,19 @@ function CodeWorkspace() {
     <button id="testar">Testar interação</button>
   </main>
 </body>
-</html>\`);
-  const [css, setCss] = useState(\`:root { color-scheme: dark; font-family: system-ui, sans-serif; }
+</html>`);
+  const [css, setCss] = useState(`:root { color-scheme: dark; font-family: system-ui, sans-serif; }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; background: #050b14; color: #dcecff; }
 .demo { padding: 32px; }
 h1 { color: #45c8ff; }
-button { padding: 10px 14px; border: 1px solid #35baff; border-radius: 8px; background: #0b2940; color: white; cursor: pointer; }\`);
+button { padding: 10px 14px; border: 1px solid #35baff; border-radius: 8px; background: #0b2940; color: white; cursor: pointer; }`);
   const [js, setJs] = useState('console.log("AETHER: JavaScript iniciado");');
   const [showPreview, setShowPreview] = useState(true);
   const safeJs = js.replace(/<\/script/gi, "<\\/script");
   const source = html.includes("</head>")
-    ? html.replace("</head>", \`<style>\n\${css}\n</style>\n</head>\`).replace("</body>", \`<script>\n\${safeJs}\n</script>\n</body>\`)
-    : \`<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>\${css}</style></head><body>\${html}<script>\${safeJs}</script></body></html>\`;
+    ? html.replace("</head>", `<style>\n${css}\n</style>\n</head>`).replace("</body>", `<script>\n${safeJs}\n</script>\n</body>`)
+    : `<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>${css}</style></head><body>${html}<script>${safeJs}</script></body></html>`;
   const value = tab === "html" ? html : tab === "css" ? css : js;
   const update = tab === "html" ? setHtml : tab === "css" ? setCss : setJs;
   return <section className="panel code-workspace">
@@ -142,7 +142,7 @@ function PythonWorkspace() {
   };
   return <section className="panel code-workspace python-workspace">
     <div className="panel-heading"><div><small>PYTHON / INTERPRETADOR NO NAVEGADOR</small><h2>AMBIENTE PYTHON</h2></div><span className="tiny-live">{status}</span></div>
-    <div className="python-runtime-note"><span className="green-dot" /> {runtime ? \`Python \${version} carregado no navegador\` : "A primeira inicialização baixa o interpretador e exige conexão com a internet."}</div>
+    <div className="python-runtime-note"><span className="green-dot" /> {runtime ? `Python ${version} carregado no navegador` : "A primeira inicialização baixa o interpretador e exige conexão com a internet."}</div>
     <label className="code-editor-label"><FileCode2 size={14}/> MAIN.PY — EDITOR</label>
     <textarea className="code-editor python-editor" spellCheck={false} value={code} onChange={event => setCode(event.target.value)} aria-label="Código Python" />
     <div className="code-workspace-footer"><span>PYTHON VIA WEBASSEMBLY · SEM SERVIDOR</span><button disabled={!runtime || status === "EXECUTANDO"} onClick={() => void run()}><Play size={14}/> EXECUTAR PYTHON</button></div>

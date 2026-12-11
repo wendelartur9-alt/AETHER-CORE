@@ -87,6 +87,18 @@ function App() {
           <div className="panel globe-panel">
             <div className="panel-heading"><div><small>02 / VISÃO OPERACIONAL</small><h2>{active === "CORE" ? "CENTRAL DE INTELIGÊNCIA" : current.label.toUpperCase()}</h2></div><span className="coordinate">NÚCLEO // 001</span></div>
             <div className="globe-stage">
+              <div className="command-room" aria-hidden="true">
+                <div className="room-ceiling"><span /><i /><b /></div>
+                <div className="room-window room-window-left"><i /><i /><i /><i /></div>
+                <div className="room-window room-window-right"><i /><i /><i /><i /></div>
+                <div className="room-horizon" />
+                <div className="room-floor"><i /><i /><i /><i /><b /></div>
+                <div className="holo-console">
+                  <div className="console-module console-left"><small>CORE MATRIX</small><b /><b /><b /><i /></div>
+                  <div className="console-module console-center"><small>COMMAND INTERFACE</small><div className="console-orbit"><i /><i /><i /></div><span>AETHER / 001</span></div>
+                  <div className="console-module console-right"><small>SYSTEM SIGNAL</small><div className="console-bars"><i /><i /><i /><i /><i /><i /><i /><i /></div><b /><b /><b /></div>
+                </div>
+              </div>
               <div className="orbit orbit-a" /><div className="orbit orbit-b" /><div className="orbit orbit-c" />
               <div className="globe-halo" /><div className="globe"><div className="globe-grid" /><div className="globe-shine" /></div>
               <div className="core-label"><span><i /> CORE SIGNAL</span><b>AETHER</b><small>INTELLIGENCE ENGINE</small></div>

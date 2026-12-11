@@ -95,7 +95,7 @@ declare global { interface Window { loadPyodide?: (options: { indexURL: string }
 let pythonRuntimePromise: Promise<PyodideRuntime> | null = null;
 function loadPythonRuntime(): Promise<PyodideRuntime> {
   if (!pythonRuntimePromise) {
-    pythonRuntimePromise = new Promise((resolve, reject) => {
+    pythonRuntimePromise = new Promise<PyodideRuntime>((resolve, reject) => {
       const start = () => {
         if (!window.loadPyodide) { reject(new Error("O interpretador Python não foi encontrado.")); return; }
         window.loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/" }).then(resolve).catch(reject);
@@ -109,7 +109,7 @@ function loadPythonRuntime(): Promise<PyodideRuntime> {
       document.head.appendChild(script);
     }).catch(error => { pythonRuntimePromise = null; throw error; });
   }
-  return pythonRuntimePromise;
+  return pythonRuntimePromise!;
 }
 function PythonWorkspace() {
   const [code, setCode] = useState('nome = "AETHER"\nprint(f"Olá, {nome}!")\n\nfor numero in range(1, 4):\n    print(f"Execução Python: {numero}")');

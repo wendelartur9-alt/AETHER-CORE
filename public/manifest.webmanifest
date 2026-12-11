@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "AETHER — Command Workspace",
+  "short_name": "AETHER",
+  "description": "Ambiente local de desenvolvimento e produtividade.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#030711",
+  "theme_color": "#030711",
+  "icons": [
+    {
+      "src": "./aether-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -87,6 +87,20 @@ function App() {
           <div className="panel globe-panel">
             <div className="panel-heading"><div><small>02 / VISÃO OPERACIONAL</small><h2>{active === "CORE" ? "CENTRAL DE INTELIGÊNCIA" : current.label.toUpperCase()}</h2></div><span className="coordinate">NÚCLEO // 001</span></div>
             <div className="globe-stage">
+              <div className="sector-orbits" aria-label="Setores da central de inteligência">
+                {modules.slice(1).map((item, index) => <button type="button" key={item.key} className={`sector-orb sector-orb-${index + 1} ${active === item.key ? "selected" : ""}`} onClick={() => setActive(item.key)} aria-label={item.label}>
+                  <span className="sector-orb-ring" /><item.icon size={22} /><b>{item.key}</b><small>{item.label}</small>
+                </button>)}
+              </div>
+              <div className="embedded-info embedded-info-left">
+                <small>NETWORK / NODES</small><b>06 AGENTES VISUAIS</b><span><i /> ATLAS</span><span><i /> NOVA</span><span><i /> ORION</span><span><i /> SENTINEL</span><span><i /> VECTOR</span><span><i /> ECHO</span>
+              </div>
+              <div className="embedded-info embedded-info-right">
+                <small>CORE / TELEMETRY</small><b>SISTEMA LOCAL</b><div className="embedded-bars"><i /><i /><i /><i /><i /><i /><i /></div><span>STATUS: DEMONSTRAÇÃO</span><span>BACKEND: DESCONECTADO</span>
+              </div>
+              <div className="embedded-info embedded-info-bottom">
+                <small>INTELLIGENCE MATRIX</small><b>{current.label.toUpperCase()}</b><span>SELECIONE UMA ESFERA FLUTUANTE PARA ACESSAR UM SETOR</span>
+              </div>
               <div className="command-room" aria-hidden="true">
                 <div className="room-ceiling"><span /><i /><b /></div>
                 <div className="room-window room-window-left"><i /><i /><i /><i /></div>

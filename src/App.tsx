@@ -182,6 +182,135 @@ function PythonWorkspace() {
   </section>;
 }
 
+
+type FlowRule = { id: string; name: string; trigger: string; action: string; enabled: boolean };
+const FLOW_STORAGE = "aether.flow.rules";
+const EVENT_STORAGE = "aether.local.events";
+const VISIT_STORAGE = "aether.module.visits";
+
+function recordAetherEvent(label: string) {
+  try {
+    const previous = JSON.parse(localStorage.getItem(EVENT_STORAGE) || "[]") as { label: string; at: string }[];
+    localStorage.setItem(EVENT_STORAGE, JSON.stringify([{ label, at: new Date().toISOString() }, ...previous].slice(0, 150)));
+  } catch { /* storage may be unavailable */ }
+}
+
+function FlowWorkspace() {
+  const [rules, setRules] = useState<FlowRule[]>(() => {
+    try { return JSON.parse(localStorage.getItem(FLOW_STORAGE) || "[]"); } catch { return []; }
+  });
+  const [name, setName] = useState("");
+  const [trigger, setTrigger] = useState("manual");
+  const [action, setAction] = useState("log");
+  const [feedback, setFeedback] = useState("Crie uma regra e execute quando desejar.");
+  useEffect(() => { localStorage.setItem(FLOW_STORAGE, JSON.stringify(rules)); }, [rules]);
+  const addRule = (event: React.FormEvent) => {
+    event.preventDefault();
+    const clean = name.trim();
+    if (!clean) return;
+    setRules(current => [{ id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 7), name: clean, trigger, action, enabled: true }, ...current]);
+    setName("");
+    setFeedback("Regra salva neste dispositivo.");
+    recordAetherEvent("Regra criada: " + clean);
+  };
+  const runRule = (rule: FlowRule) => {
+    if (!rule.enabled) return;
+    const result = rule.action === "notify" ? "Notificação local: " + rule.name : "Registro local: " + rule.name;
+    recordAetherEvent(result);
+    setFeedback(result + " — " + new Date().toLocaleTimeString("pt-BR"));
+  };
+  return <section className="panel tool-workspace">
+    <div className="panel-heading"><div><small>FLOW / AUTOMAÇÃO LOCAL</small><h2>CONSTRUTOR DE FLUXOS</h2></div><span className="tiny-live">SEM IA</span></div>
+    <p className="workspace-intro">Monte regras simples que ficam salvas neste navegador. Elas são executadas manualmente; não rodam em segundo plano.</p>
+    <form className="flow-builder" onSubmit={addRule}>
+      <label>NOME DA REGRA<input value={name} onChange={e => setName(e.target.value)} placeholder="Ex.: Revisar projeto" maxLength={60} /></label>
+      <div className="flow-fields">
+        <label>GATILHO<select value={trigger} onChange={e => setTrigger(e.target.value)}><option value="manual">Execução manual</option><option value="open">Ao abrir o fluxo</option></select></label>
+        <label>AÇÃO<select value={action} onChange={e => setAction(e.target.value)}><option value="log">Adicionar ao registro</option><option value="notify">Exibir notificação local</option></select></label>
+      </div>
+      <button className="tool-primary" type="submit" disabled={!name.trim()}>＋ CRIAR REGRA</button>
+    </form>
+    <div className="tool-feedback"><i />{feedback}</div>
+    <div className="tool-list-heading"><b>REGRAS SALVAS</b><span>{rules.length} REGRA(S)</span></div>
+    {rules.length === 0 ? <div className="tool-empty">Nenhuma regra criada. Adicione sua primeira automação acima.</div> : <div className="flow-rule-list">{rules.map(rule => <article className="flow-rule" key={rule.id}>
+      <div><b>{rule.name}</b><small>{rule.trigger === "manual" ? "MANUAL" : "AO ABRIR"} · {rule.action === "notify" ? "NOTIFICAÇÃO LOCAL" : "REGISTRO LOCAL"}</small></div>
+      <button type="button" onClick={() => runRule(rule)} disabled={!rule.enabled}>EXECUTAR</button>
+      <button type="button" className="tool-muted" onClick={() => setRules(current => current.filter(item => item.id !== rule.id))}>REMOVER</button>
+    </article>)}</div>}
+  </section>;
+}
+
+function AnalyticsWorkspace() {
+  const [visits, setVisits] = useState<Record<string, number>>({});
+  const [events, setEvents] = useState<{ label: string; at: string }[]>([]);
+  useEffect(() => {
+    try {
+      setVisits(JSON.parse(localStorage.getItem(VISIT_STORAGE) || "{}"));
+      setEvents(JSON.parse(localStorage.getItem(EVENT_STORAGE) || "[]"));
+    } catch { setVisits({}); setEvents([]); }
+  }, []);
+  const totalVisits = Object.values(visits).reduce((sum, value) => sum + value, 0);
+  const ordered = Object.entries(visits).sort((a, b) => b[1] - a[1]);
+  const maxVisits = Math.max(1, ...Object.values(visits));
+  return <section className="panel tool-workspace">
+    <div className="panel-heading"><div><small>ANALYTICS / DADOS LOCAIS</small><h2>ANÁLISE DE USO</h2></div><span className="tiny-live">DISPOSITIVO</span></div>
+    <p className="workspace-intro">Indicadores calculados a partir da navegação e das ações registradas neste navegador. Não são métricas de servidor.</p>
+    <div className="analytics-summary">
+      <div><small>ACESSOS A SETORES</small><b>{totalVisits}</b></div>
+      <div><small>EVENTOS REGISTRADOS</small><b>{events.length}</b></div>
+      <div><small>SETORES UTILIZADOS</small><b>{ordered.length}</b></div>
+    </div>
+    <div className="tool-list-heading"><b>USO POR SETOR</b><span>CONTAGEM LOCAL</span></div>
+    <div className="usage-bars">{["CORE","FLOW","CODE","PYTHON","ANALYTICS","SYSTEM"].map(key => <div className="usage-row" key={key}><span>{key}</span><div><i style={{width: (((visits[key] || 0) / maxVisits) * 100) + "%"}} /></div><b>{visits[key] || 0}</b></div>)}</div>
+    <div className="tool-list-heading"><b>ATIVIDADE RECENTE</b><span>ATÉ 150 EVENTOS</span></div>
+    {events.length === 0 ? <div className="tool-empty">Ainda não há eventos registrados.</div> : <div className="local-event-list">{events.slice(0, 12).map((event, index) => <div key={event.at + "-" + index}><time>{new Date(event.at).toLocaleString("pt-BR")}</time><span>{event.label}</span></div>)}</div>}
+  </section>;
+}
+
+function SystemWorkspace() {
+  const [online, setOnline] = useState(navigator.onLine);
+  const [motion, setMotion] = useState(() => localStorage.getItem("aether.reduceMotion") === "true");
+  const [status, setStatus] = useState("Preferências locais carregadas.");
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => { window.removeEventListener("online", update); window.removeEventListener("offline", update); };
+  }, []);
+  useEffect(() => {
+    localStorage.setItem("aether.reduceMotion", String(motion));
+    document.documentElement.dataset.aetherMotion = motion ? "reduced" : "normal";
+  }, [motion]);
+  const exportData = () => {
+    const keys = [FLOW_STORAGE, EVENT_STORAGE, VISIT_STORAGE, "aether.reduceMotion"];
+    const data = Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)]));
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), app: "AETHER", data }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url; anchor.download = "aether-dados-locais.json"; anchor.click();
+    URL.revokeObjectURL(url);
+    setStatus("Exportação preparada.");
+  };
+  const clearData = () => {
+    if (!window.confirm("Apagar regras, eventos e contagens locais deste AETHER neste navegador?")) return;
+    [FLOW_STORAGE, EVENT_STORAGE, VISIT_STORAGE].forEach(key => localStorage.removeItem(key));
+    setStatus("Dados locais do AETHER apagados. Recarregue para atualizar todos os painéis.");
+  };
+  return <section className="panel tool-workspace">
+    <div className="panel-heading"><div><small>SYSTEM / CONFIGURAÇÃO</small><h2>CONTROLE DO AMBIENTE</h2></div><span className="tiny-live">LOCAL</span></div>
+    <p className="workspace-intro">Gerencie preferências e dados armazenados somente neste navegador.</p>
+    <div className="system-status-grid">
+      <div><small>CONEXÃO</small><b className={online ? "status-good" : "status-warn"}>{online ? "ONLINE" : "OFFLINE"}</b></div>
+      <div><small>ARMAZENAMENTO</small><b>NAVEGADOR</b></div>
+      <div><small>INSTALAÇÃO</small><b>PWA DISPONÍVEL</b></div>
+    </div>
+    <label className="setting-row"><span><b>Reduzir animações</b><small>Desativa movimentos decorativos para priorizar acessibilidade e desempenho.</small></span><input type="checkbox" checked={motion} onChange={e => setMotion(e.target.checked)} /></label>
+    <div className="system-actions"><button className="tool-primary" onClick={exportData}>↓ EXPORTAR DADOS</button><button className="tool-danger" onClick={clearData}>APAGAR DADOS LOCAIS</button></div>
+    <div className="tool-feedback"><i />{status}</div>
+    <div className="system-note">O AETHER não envia esses dados para um servidor. A execução Python precisa de internet na primeira inicialização; o núcleo PWA pode manter arquivos já armazenados em cache.</div>
+  </section>;
+}
+
 function App() {
   const [active, setActive] = useState<ModuleKey>("CORE");
   const [menuOpen, setMenuOpen] = useState(false);

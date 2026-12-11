@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 
 type ModuleKey = "CORE" | "FLOW" | "CODE" | "PYTHON" | "ANALYTICS" | "SYSTEM";
+type BeforeInstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }> };
 
 const modules: { key: ModuleKey; label: string; icon: typeof Atom }[] = [
   { key: "CORE", label: "Núcleo central", icon: Atom },
@@ -315,20 +316,36 @@ function App() {
   const [active, setActive] = useState<ModuleKey>("CORE");
   const [menuOpen, setMenuOpen] = useState(false);
   const [command, setCommand] = useState("");
-  const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installHelp, setInstallHelp] = useState(false);
+  const [installed, setInstalled] = useState(() => window.matchMedia("(display-mode: standalone)").matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone));
   useEffect(() => {
-    const handler = (event: Event) => { event.preventDefault(); setInstallPrompt(event); };
+    const handler = (event: Event) => { event.preventDefault(); setInstallPrompt(event as BeforeInstallPromptEvent); };
+    const installedHandler = () => { setInstalled(true); setInstallPrompt(null); setInstallHelp(false); };
     window.addEventListener("beforeinstallprompt", handler);
-    return () => window.removeEventListener("beforeinstallprompt", handler);
+    window.addEventListener("appinstalled", installedHandler);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handler);
+      window.removeEventListener("appinstalled", installedHandler);
+    };
   }, []);
+  useEffect(() => {
+    try {
+      const visits = JSON.parse(localStorage.getItem(VISIT_STORAGE) || "{}") as Record<string, number>;
+      visits[active] = (visits[active] || 0) + 1;
+      localStorage.setItem(VISIT_STORAGE, JSON.stringify(visits));
+      recordAetherEvent("Setor acessado: " + active);
+    } catch { /* local analytics is optional */ }
+  }, [active]);
   const installApp = async () => {
-    if (!installPrompt) {
-      alert("No navegador, abra o menu e escolha Instalar aplicativo ou Adicionar à tela inicial.");
-      return;
-    }
-    await installPrompt.prompt();
-    await installPrompt.userChoice;
-    setInstallPrompt(null);
+    if (installed) { setInstallHelp(true); return; }
+    if (!installPrompt) { setInstallHelp(true); return; }
+    try {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice.outcome === "accepted") setInstallHelp(false);
+      setInstallPrompt(null);
+    } catch { setInstallHelp(true); }
   };
   const [events, setEvents] = useState(["Núcleo visual inicializado.", "Setores locais disponíveis.", "Painel de comando pronto."]);
 
@@ -353,9 +370,10 @@ function App() {
         <nav className="top-nav">
           {modules.map(item => <button key={item.key} className={active === item.key ? "active" : ""} onClick={() => setActive(item.key)}>{item.key}</button>)}
         </nav>
-        <div className="top-meta"><span className="system-live demo-live"><i /> MODO LOCAL</span><button className="install-app-button" onClick={() => void installApp()}><Download size={15}/> INSTALAR</button></div>
+        <div className="top-meta"><span className="system-live demo-live"><i /> MODO LOCAL</span><button className="install-app-button" onClick={() => void installApp()}><Download size={15}/> {installed ? "INSTALADO" : "INSTALAR APP"}</button></div>
       </header>
 
+      {installHelp && <div className="install-help" role="dialog" aria-label="Como instalar o AETHER"><button className="install-help-close" onClick={() => setInstallHelp(false)} aria-label="Fechar">×</button><b>{installed ? "AETHER JÁ INSTALADO" : "INSTALAR AETHER"}</b><p>{installed ? "O aplicativo já está instalado neste dispositivo." : "No Android/Chrome: abra o menu ⋮ e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”. No iPhone/iPad: toque em Compartilhar e depois em “Adicionar à Tela de Início”. No computador: use o ícone de instalação na barra de endereço, quando disponível."}</p></div>}
       <div className={`mobile-drawer ${menuOpen ? "open" : ""}`}>
         {modules.map(item => <button key={item.key} onClick={() => { setActive(item.key); setMenuOpen(false); }}><item.icon size={17} />{item.label}</button>)}
       </div>
@@ -377,7 +395,7 @@ function App() {
         </aside>
 
         <section className="center-column">
-          {active === "CODE" ? <CodeWorkspace /> : active === "PYTHON" ? <PythonWorkspace /> : <>
+          {active === "CODE" ? <CodeWorkspace /> : active === "PYTHON" ? <PythonWorkspace /> : active === "FLOW" ? <FlowWorkspace /> : active === "ANALYTICS" ? <AnalyticsWorkspace /> : active === "SYSTEM" ? <SystemWorkspace /> : <>
 
           <div className="panel globe-panel">
             <div className="panel-heading"><div><small>02 / VISÃO OPERACIONAL</small><h2>{active === "CORE" ? "CENTRAL OPERACIONAL" : current.label.toUpperCase()}</h2></div><span className="coordinate">NÚCLEO // 001</span></div>

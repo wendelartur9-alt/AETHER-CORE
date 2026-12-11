@@ -40,7 +40,10 @@ function CoreDateTime() {
 
 
 function CodeWorkspace() {
-  const [tab, setTab] = useState<"html" | "css" | "js">("html");
+  const [tab, setTab] = useState<"html" | "css" | "js" | "ts">("html");
+  const [ts, setTs] = useState(`const nome: string = "AETHER";\nconst versao: number = 1;\n\nfunction iniciar(projeto: string): void {\n  console.log(`Olá, ${projeto}! Versão ${versao}`);\n}\n\niniciar(nome);`);
+  const [compiledTs, setCompiledTs] = useState("");
+  const [tsStatus, setTsStatus] = useState("TypeScript ainda não compilado.");
   const [html, setHtml] = useState(`<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -64,23 +67,44 @@ h1 { color: #45c8ff; }
 button { padding: 10px 14px; border: 1px solid #35baff; border-radius: 8px; background: #0b2940; color: white; cursor: pointer; }`);
   const [js, setJs] = useState('console.log("AETHER: JavaScript iniciado");');
   const [showPreview, setShowPreview] = useState(true);
-  const safeJs = js.replace(/<\/script/gi, "<\\/script");
+  const activeJs = tab === "ts" ? compiledTs : js;
+  const safeJs = activeJs.replace(/<\/script/gi, "<\\/script");
   const source = html.includes("</head>")
     ? html.replace("</head>", `<style>\n${css}\n</style>\n</head>`).replace("</body>", `<script>\n${safeJs}\n</script>\n</body>`)
     : `<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>${css}</style></head><body>${html}<script>${safeJs}</script></body></html>`;
-  const value = tab === "html" ? html : tab === "css" ? css : js;
-  const update = tab === "html" ? setHtml : tab === "css" ? setCss : setJs;
+  const value = tab === "html" ? html : tab === "css" ? css : tab === "js" ? js : ts;
+  const update = tab === "html" ? setHtml : tab === "css" ? setCss : tab === "js" ? setJs : setTs;
+  const compileTypeScript = async () => {
+    setTsStatus("Carregando compilador TypeScript...");
+    try {
+      const tsCompiler = await import("typescript");
+      const result = tsCompiler.transpileModule(ts, {
+        compilerOptions: { target: tsCompiler.ScriptTarget.ES2020, module: tsCompiler.ModuleKind.None, strict: true },
+        reportDiagnostics: true
+      });
+      const errors = (result.diagnostics ?? []).filter(item => item.category === tsCompiler.DiagnosticCategory.Error);
+      if (errors.length) {
+        setTsStatus(errors.map(item => tsCompiler.flattenDiagnosticMessageText(item.messageText, "\\n")).join("\\n"));
+        return;
+      }
+      setCompiledTs(result.outputText);
+      setTsStatus("Compilado com sucesso. Prévia atualizada.");
+      setShowPreview(true);
+    } catch (error) {
+      setTsStatus(error instanceof Error ? error.message : String(error));
+    }
+  };
   return <section className="panel code-workspace">
-    <div className="panel-heading"><div><small>CODE / PADRÕES WEB MODERNOS</small><h2>HTML5 · CSS3 · JAVASCRIPT</h2></div><span className="tiny-live">LOCAL</span></div>
+    <div className="panel-heading"><div><small>CODE / PADRÕES WEB MODERNOS</small><h2>HTML5 · CSS3 · JS · TYPESCRIPT</h2></div><span className="tiny-live">LOCAL</span></div>
     <div className="code-toolbar">
       <div className="code-tabs">
-        {(["html", "css", "js"] as const).map(item => <button key={item} className={tab === item ? "active" : ""} onClick={() => setTab(item)}>{item === "html" ? "HTML5" : item === "css" ? "CSS3" : "JAVASCRIPT"}</button>)}
+        {(["html", "css", "js", "ts"] as const).map(item => <button key={item} className={tab === item ? "active" : ""} onClick={() => setTab(item)}>{item === "html" ? "HTML5" : item === "css" ? "CSS3" : item === "js" ? "JAVASCRIPT" : "TYPESCRIPT"}</button>)}
       </div>
       <button className="preview-toggle" onClick={() => setShowPreview(v => !v)}><Eye size={14}/>{showPreview ? "OCULTAR PRÉVIA" : "MOSTRAR PRÉVIA"}</button>
     </div>
     <label className="code-editor-label"><FileCode2 size={14}/> {tab.toUpperCase()} — EDITOR</label>
     <textarea className="code-editor" spellCheck={false} value={value} onChange={event => update(event.target.value)} aria-label={`Código ${tab.toUpperCase()}`} />
-    <div className="code-workspace-footer"><span>EXECUÇÃO ISOLADA NO NAVEGADOR</span><button onClick={() => setShowPreview(true)}><Play size={14}/> ATUALIZAR PRÉVIA</button></div>
+    {tab === "ts" && <div className="python-runtime-note"><span className="green-dot" /> TypeScript é convertido para JavaScript no navegador. {tsStatus} A conversão não substitui uma verificação completa de tipos.</div>}\n    <div className="code-workspace-footer"><span>{tab === "ts" ? "TYPESCRIPT → JAVASCRIPT · EXECUÇÃO NO IFRAME" : "EXECUÇÃO ISOLADA NO NAVEGADOR"}</span><button onClick={() => tab === "ts" ? void compileTypeScript() : setShowPreview(true)}><Play size={14}/> {tab === "ts" ? "COMPILAR E EXECUTAR" : "ATUALIZAR PRÉVIA"}</button></div>
     {showPreview && <div className="code-preview-wrap"><div className="code-preview-heading">PRÉ-VISUALIZAÇÃO <span>IFRAME SANDBOX</span></div><iframe title="Prévia do projeto HTML" className="code-preview" sandbox="allow-scripts" srcDoc={source} /></div>}
   </section>;
 }

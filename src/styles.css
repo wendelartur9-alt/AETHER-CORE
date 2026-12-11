@@ -1423,3 +1423,45 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #72d7
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
  .core-particle{display:none}
 }
+
+
+/* Clear single clock — date and time live together inside the core */
+.top-meta .clock{display:none!important}
+.core-datetime{
+ min-width:190px;display:flex!important;flex-direction:column;align-items:flex-end;
+ gap:4px;padding:8px 13px 8px 16px!important;
+ border-right:2px solid rgba(106,204,242,.55)!important;
+ border-radius:3px 0 0 3px;
+ background:linear-gradient(270deg,rgba(25,111,151,.2),rgba(12,44,64,.08) 72%,transparent)!important;
+ box-shadow:inset -10px 0 24px rgba(54,171,215,.06);
+}
+.core-datetime .datetime-label{
+ display:flex;align-items:center;gap:5px;
+ color:rgba(137,205,231,.66);font-size:7px;font-weight:700;
+ letter-spacing:1.5px;line-height:1;
+}
+.core-datetime .datetime-label svg{color:#69d7fa;filter:drop-shadow(0 0 4px rgba(78,204,255,.5))}
+.core-datetime b{
+ display:block!important;font-family:'Barlow Condensed',sans-serif;
+ font-size:clamp(21px,2vw,28px)!important;font-weight:600;
+ line-height:1.05;letter-spacing:2px!important;
+ color:#e3f8ff!important;font-variant-numeric:tabular-nums;
+ text-shadow:0 0 16px rgba(73,187,232,.32)!important;
+}
+.core-datetime small{
+ display:block!important;max-width:220px;text-align:right;
+ color:rgba(172,211,230,.7)!important;font-size:8px!important;
+ letter-spacing:.45px!important;text-transform:capitalize;
+ line-height:1.35;margin-top:0!important;
+}
+@media(max-width:760px){
+ .core-datetime{min-width:0;padding:6px 7px 6px 9px!important;gap:3px}
+ .core-datetime .datetime-label{font-size:6px;letter-spacing:.8px}
+ .core-datetime b{font-size:18px!important;letter-spacing:1px!important}
+ .core-datetime small{font-size:6px!important;max-width:145px}
+}
+@media(max-width:420px){
+ .core-datetime{padding:5px 5px 5px 7px!important}
+ .core-datetime b{font-size:15px!important}
+ .core-datetime small{max-width:112px;font-size:5px!important}
+}

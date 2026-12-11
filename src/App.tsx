@@ -87,6 +87,20 @@ function App() {
           <div className="panel globe-panel">
             <div className="panel-heading"><div><small>02 / VISÃO OPERACIONAL</small><h2>{active === "CORE" ? "CENTRAL DE INTELIGÊNCIA" : current.label.toUpperCase()}</h2></div><span className="coordinate">NÚCLEO // 001</span></div>
             <div className="globe-stage">
+              <div className="core-interface">
+                <div className="core-brandline">
+                  <button className="core-brand" onClick={() => setActive("CORE")} aria-label="Voltar ao núcleo AETHER">
+                    <span className="core-brand-mark"><Aperture size={22} /></span>
+                    <span><b>AETHER</b><small>GLOBAL INTELLIGENCE SYSTEM</small></span>
+                  </button>
+                  <div className="core-ethics"><ShieldCheck size={13} /><span>AI ETHICS</span><small>RESPONSIBLE INTELLIGENCE</small></div>
+                  <div className="core-datetime"><b>{clock.toLocaleTimeString("pt-BR", { hour12: false })}</b><small>{dateLabel}</small></div>
+                </div>
+                <nav className="core-navigation" aria-label="Navegação da central">
+                  {modules.map(item => <button key={item.key} className={active === item.key ? "active" : ""} onClick={() => setActive(item.key)}><item.icon size={13}/><span>{item.key}</span></button>)}
+                </nav>
+                <div className="core-statusline"><span><i/> CENTRAL OPERACIONAL</span><span>PROTOCOLO AETHER-01</span><span><LockKeyhole size={10}/> CAMADA VISUAL SEGURA</span><span>MODO DEMONSTRAÇÃO</span></div>
+              </div>
               <div className="sector-orbits" aria-label="Setores da central de inteligência">
                 {modules.slice(1).map((item, index) => <button type="button" key={item.key} className={`sector-orb sector-orb-${index + 1} ${active === item.key ? "selected" : ""}`} onClick={() => setActive(item.key)} aria-label={item.label}>
                   <span className="sector-orb-ring" /><item.icon size={22} /><b>{item.key}</b><small>{item.label}</small>

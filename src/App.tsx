@@ -41,7 +41,14 @@ function CoreDateTime() {
 
 function CodeWorkspace() {
   const [tab, setTab] = useState<"html" | "css" | "js" | "ts">("html");
-  const [ts, setTs] = useState(`const nome: string = "AETHER";\nconst versao: number = 1;\n\nfunction iniciar(projeto: string): void {\n  console.log(`Olá, ${projeto}! Versão ${versao}`);\n}\n\niniciar(nome);`);
+  const [ts, setTs] = useState(`const nome: string = "AETHER";
+const versao: number = 1;
+
+function iniciar(projeto: string): void {
+  console.log("Olá, " + projeto + "! Versão " + versao);
+}
+
+iniciar(nome);`);
   const [compiledTs, setCompiledTs] = useState("");
   const [tsStatus, setTsStatus] = useState("TypeScript ainda não compilado.");
   const [html, setHtml] = useState(`<!doctype html>
@@ -84,7 +91,7 @@ button { padding: 10px 14px; border: 1px solid #35baff; border-radius: 8px; back
       });
       const errors = (result.diagnostics ?? []).filter(item => item.category === tsCompiler.DiagnosticCategory.Error);
       if (errors.length) {
-        setTsStatus(errors.map(item => tsCompiler.flattenDiagnosticMessageText(item.messageText, "\\n")).join("\\n"));
+        setTsStatus(errors.map(item => tsCompiler.flattenDiagnosticMessageText(item.messageText, "\n")).join("\n"));
         return;
       }
       setCompiledTs(result.outputText);

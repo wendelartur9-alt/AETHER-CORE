@@ -154,6 +154,21 @@ function App() {
   const [active, setActive] = useState<ModuleKey>("CORE");
   const [menuOpen, setMenuOpen] = useState(false);
   const [command, setCommand] = useState("");
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
+  useEffect(() => {
+    const handler = (event: Event) => { event.preventDefault(); setInstallPrompt(event); };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
+  const installApp = async () => {
+    if (!installPrompt) {
+      alert("No navegador, abra o menu e escolha Instalar aplicativo ou Adicionar à tela inicial.");
+      return;
+    }
+    await installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  };
   const [events, setEvents] = useState(["Núcleo visual inicializado.", "Setores locais disponíveis.", "Painel de comando pronto."]);
 
   const runCommand = () => {
@@ -177,7 +192,7 @@ function App() {
         <nav className="top-nav">
           {modules.map(item => <button key={item.key} className={active === item.key ? "active" : ""} onClick={() => setActive(item.key)}>{item.key}</button>)}
         </nav>
-        <div className="top-meta"><span className="system-live demo-live"><i /> MODO DEMONSTRAÇÃO</span><button className="icon-button" aria-label="Notificações"><Bell size={18} /><em /></button><button className="avatar" aria-label="Perfil">W</button></div>
+        <div className="top-meta"><span className="system-live demo-live"><i /> MODO LOCAL</span><button className="install-app-button" onClick={() => void installApp()}><Download size={15}/> INSTALAR</button></div>
       </header>
 
       <div className={`mobile-drawer ${menuOpen ? "open" : ""}`}>

@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import {
-  Activity, Aperture, Atom, Bell, ChevronDown, Clock3, Code2, Command, Cpu,
+  Activity, Aperture, Atom, Bell, ChevronDown, Clock3, Code2, Command, Cpu, Download,
   Database, Eye, FileCode2, Gauge, LockKeyhole, Menu, Network, Orbit, Play,
   Radio, Settings, ShieldCheck, Terminal, Workflow, X, Zap
 } from "lucide-react";
 
-type ModuleKey = "CORE" | "FLOW" | "CODE" | "ANALYTICS" | "SYSTEM";
+type ModuleKey = "CORE" | "FLOW" | "CODE" | "PYTHON" | "ANALYTICS" | "SYSTEM";
 
 const modules: { key: ModuleKey; label: string; icon: typeof Atom }[] = [
   { key: "CORE", label: "Núcleo central", icon: Atom },
   { key: "FLOW", label: "Automações", icon: Workflow },
   { key: "CODE", label: "Desenvolvimento", icon: Code2 },
+  { key: "PYTHON", label: "Python", icon: Terminal },
   { key: "ANALYTICS", label: "Inteligência de dados", icon: Activity },
   { key: "SYSTEM", label: "Sistema", icon: Settings }
 ];
@@ -40,18 +41,40 @@ function CoreDateTime() {
 
 function CodeWorkspace() {
   const [tab, setTab] = useState<"html" | "css" | "js">("html");
-  const [html, setHtml] = useState('<main class="demo"><h1>Olá, AETHER</h1><p>Seu ambiente de desenvolvimento está pronto.</p><button onclick="document.querySelector(\'p\').textContent = \'JavaScript executado com sucesso!\'">Testar interação</button></main>');
-  const [css, setCss] = useState('body { margin: 0; font-family: system-ui; background: #050b14; color: #dcecff; }\n.demo { padding: 32px; }\nh1 { color: #45c8ff; }\nbutton { padding: 10px 14px; border: 1px solid #35baff; border-radius: 8px; background: #0b2940; color: white; cursor: pointer; }');
+  const [html, setHtml] = useState(\`<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu projeto AETHER</title>
+</head>
+<body>
+  <main class="demo">
+    <h1>Olá, AETHER</h1>
+    <p>Projeto criado com HTML5, CSS3 e JavaScript.</p>
+    <button id="testar">Testar interação</button>
+  </main>
+</body>
+</html>\`);
+  const [css, setCss] = useState(\`:root { color-scheme: dark; font-family: system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #050b14; color: #dcecff; }
+.demo { padding: 32px; }
+h1 { color: #45c8ff; }
+button { padding: 10px 14px; border: 1px solid #35baff; border-radius: 8px; background: #0b2940; color: white; cursor: pointer; }\`);
   const [js, setJs] = useState('console.log("AETHER: JavaScript iniciado");');
   const [showPreview, setShowPreview] = useState(true);
-  const source = html + "\n<style>\n" + css + "\n</style>\n<script>\n" + js.replace(/<\/script/gi, "<\\/script") + "\n</script>";
+  const safeJs = js.replace(/<\/script/gi, "<\\/script");
+  const source = html.includes("</head>")
+    ? html.replace("</head>", \`<style>\n\${css}\n</style>\n</head>\`).replace("</body>", \`<script>\n\${safeJs}\n</script>\n</body>\`)
+    : \`<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>\${css}</style></head><body>\${html}<script>\${safeJs}</script></body></html>\`;
   const value = tab === "html" ? html : tab === "css" ? css : js;
   const update = tab === "html" ? setHtml : tab === "css" ? setCss : setJs;
   return <section className="panel code-workspace">
-    <div className="panel-heading"><div><small>CODE / AMBIENTE DE DESENVOLVIMENTO</small><h2>EDITOR WEB</h2></div><span className="tiny-live">LOCAL</span></div>
+    <div className="panel-heading"><div><small>CODE / PADRÕES WEB MODERNOS</small><h2>HTML5 · CSS3 · JAVASCRIPT</h2></div><span className="tiny-live">LOCAL</span></div>
     <div className="code-toolbar">
       <div className="code-tabs">
-        {(["html", "css", "js"] as const).map(item => <button key={item} className={tab === item ? "active" : ""} onClick={() => setTab(item)}>{item.toUpperCase()}</button>)}
+        {(["html", "css", "js"] as const).map(item => <button key={item} className={tab === item ? "active" : ""} onClick={() => setTab(item)}>{item === "html" ? "HTML5" : item === "css" ? "CSS3" : "JAVASCRIPT"}</button>)}
       </div>
       <button className="preview-toggle" onClick={() => setShowPreview(v => !v)}><Eye size={14}/>{showPreview ? "OCULTAR PRÉVIA" : "MOSTRAR PRÉVIA"}</button>
     </div>
@@ -59,6 +82,71 @@ function CodeWorkspace() {
     <textarea className="code-editor" spellCheck={false} value={value} onChange={event => update(event.target.value)} aria-label={`Código ${tab.toUpperCase()}`} />
     <div className="code-workspace-footer"><span>EXECUÇÃO ISOLADA NO NAVEGADOR</span><button onClick={() => setShowPreview(true)}><Play size={14}/> ATUALIZAR PRÉVIA</button></div>
     {showPreview && <div className="code-preview-wrap"><div className="code-preview-heading">PRÉ-VISUALIZAÇÃO <span>IFRAME SANDBOX</span></div><iframe title="Prévia do projeto HTML" className="code-preview" sandbox="allow-scripts" srcDoc={source} /></div>}
+  </section>;
+}
+
+
+type PyodideRuntime = {
+  runPythonAsync: (code: string) => Promise<unknown>;
+  setStdout: (options: { batched: (text: string) => void }) => void;
+  setStderr: (options: { batched: (text: string) => void }) => void;
+};
+declare global { interface Window { loadPyodide?: (options: { indexURL: string }) => Promise<PyodideRuntime>; } }
+let pythonRuntimePromise: Promise<PyodideRuntime> | null = null;
+function loadPythonRuntime(): Promise<PyodideRuntime> {
+  if (!pythonRuntimePromise) {
+    pythonRuntimePromise = new Promise((resolve, reject) => {
+      const start = () => {
+        if (!window.loadPyodide) { reject(new Error("O interpretador Python não foi encontrado.")); return; }
+        window.loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/" }).then(resolve).catch(reject);
+      };
+      if (window.loadPyodide) { start(); return; }
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";
+      script.async = true;
+      script.onload = start;
+      script.onerror = () => reject(new Error("Não foi possível baixar Python. Verifique a conexão e tente novamente."));
+      document.head.appendChild(script);
+    });
+  }
+  return pythonRuntimePromise;
+}
+function PythonWorkspace() {
+  const [code, setCode] = useState('nome = "AETHER"\nprint(f"Olá, {nome}!")\n\nfor numero in range(1, 4):\n    print(f"Execução Python: {numero}")');
+  const [output, setOutput] = useState("O resultado da execução aparecerá aqui.");
+  const [status, setStatus] = useState("CARREGANDO");
+  const [runtime, setRuntime] = useState<PyodideRuntime | null>(null);
+  const [version, setVersion] = useState("");
+  useEffect(() => {
+    let active = true;
+    loadPythonRuntime().then(async py => {
+      py.setStdout({ batched: text => { if (active) setOutput(current => current + text); } });
+      py.setStderr({ batched: text => { if (active) setOutput(current => current + text); } });
+      const v = await py.runPythonAsync("import sys; sys.version.split()[0]");
+      if (active) { setRuntime(py); setVersion(String(v)); setStatus("PRONTO"); setOutput("Python carregado. Pronto para executar."); }
+    }).catch(error => { if (active) { setStatus("ERRO"); setOutput(error instanceof Error ? error.message : String(error)); } });
+    return () => { active = false; };
+  }, []);
+  const run = async () => {
+    if (!runtime) return;
+    setStatus("EXECUTANDO");
+    setOutput("");
+    try {
+      await runtime.runPythonAsync(code);
+      setStatus("PRONTO");
+      setOutput(current => current || "Código executado sem mensagens de saída.");
+    } catch (error) {
+      setStatus("ERRO");
+      setOutput(error instanceof Error ? error.message : String(error));
+    }
+  };
+  return <section className="panel code-workspace python-workspace">
+    <div className="panel-heading"><div><small>PYTHON / INTERPRETADOR NO NAVEGADOR</small><h2>AMBIENTE PYTHON</h2></div><span className="tiny-live">{status}</span></div>
+    <div className="python-runtime-note"><span className="green-dot" /> {runtime ? \`Python \${version} carregado no navegador\` : "A primeira inicialização baixa o interpretador e exige conexão com a internet."}</div>
+    <label className="code-editor-label"><FileCode2 size={14}/> MAIN.PY — EDITOR</label>
+    <textarea className="code-editor python-editor" spellCheck={false} value={code} onChange={event => setCode(event.target.value)} aria-label="Código Python" />
+    <div className="code-workspace-footer"><span>PYTHON VIA WEBASSEMBLY · SEM SERVIDOR</span><button disabled={!runtime || status === "EXECUTANDO"} onClick={() => void run()}><Play size={14}/> EXECUTAR PYTHON</button></div>
+    <div className="python-output"><div className="code-preview-heading">CONSOLE / SAÍDA <span>STDOUT / STDERR</span></div><pre>{output}</pre></div>
   </section>;
 }
 
@@ -113,7 +201,7 @@ function App() {
         </aside>
 
         <section className="center-column">
-          {active === "CODE" ? <CodeWorkspace /> : <>
+          {active === "CODE" ? <CodeWorkspace /> : active === "PYTHON" ? <PythonWorkspace /> : <>
 
           <div className="panel globe-panel">
             <div className="panel-heading"><div><small>02 / VISÃO OPERACIONAL</small><h2>{active === "CORE" ? "CENTRAL DE INTELIGÊNCIA" : current.label.toUpperCase()}</h2></div><span className="coordinate">NÚCLEO // 001</span></div>

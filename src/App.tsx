@@ -92,7 +92,11 @@ function App() {
                 <div className="room-window room-window-left"><i /><i /><i /><i /></div>
                 <div className="room-window room-window-right"><i /><i /><i /><i /></div>
                 <div className="room-horizon" />
+                <div className="room-wall-display wall-display-left"><small>NETWORK / NODES</small><b /><b /><b /><i /><i /><i /></div>
+                <div className="room-wall-display wall-display-right"><small>CORE / TELEMETRY</small><div><i /><i /><i /><i /><i /><i /></div><b /><b /></div>
                 <div className="room-floor"><i /><i /><i /><i /><b /></div>
+                <div className="floor-light floor-light-left" />
+                <div className="floor-light floor-light-right" />
                 <div className="holo-console">
                   <div className="console-module console-left"><small>CORE MATRIX</small><b /><b /><b /><i /></div>
                   <div className="console-module console-center"><small>COMMAND INTERFACE</small><div className="console-orbit"><i /><i /><i /></div><span>AETHER / 001</span></div>

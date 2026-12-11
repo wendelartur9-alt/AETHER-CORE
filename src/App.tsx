@@ -42,7 +42,7 @@ function CoreDateTime() {
 
 function CodeWorkspace() {
   const [tab, setTab] = useState<"html" | "css" | "js" | "ts">("html");
-  const [ts, setTs] = useState(`const nome: string = "AETHER";
+  const [ts, setTs] = useState(() => localStorage.getItem("aether.code.ts") || `const nome: string = "AETHER";
 const versao: number = 1;
 
 function iniciar(projeto: string): void {
@@ -52,7 +52,7 @@ function iniciar(projeto: string): void {
 iniciar(nome);`);
   const [compiledTs, setCompiledTs] = useState("");
   const [tsStatus, setTsStatus] = useState("TypeScript ainda não compilado.");
-  const [html, setHtml] = useState(`<!doctype html>
+  const [html, setHtml] = useState(() => localStorage.getItem("aether.code.html") || `<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -67,14 +67,18 @@ iniciar(nome);`);
   </main>
 </body>
 </html>`);
-  const [css, setCss] = useState(`:root { color-scheme: dark; font-family: system-ui, sans-serif; }
+  const [css, setCss] = useState(() => localStorage.getItem("aether.code.css") || `:root { color-scheme: dark; font-family: system-ui, sans-serif; }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; background: #050b14; color: #dcecff; }
 .demo { padding: 32px; }
 h1 { color: #45c8ff; }
 button { padding: 10px 14px; border: 1px solid #35baff; border-radius: 8px; background: #0b2940; color: white; cursor: pointer; }`);
-  const [js, setJs] = useState('console.log("AETHER: JavaScript iniciado");');
+  const [js, setJs] = useState(() => localStorage.getItem("aether.code.js") || 'console.log("AETHER: JavaScript iniciado");');
   const [showPreview, setShowPreview] = useState(true);
+  useEffect(() => { localStorage.setItem("aether.code.html", html); }, [html]);
+  useEffect(() => { localStorage.setItem("aether.code.css", css); }, [css]);
+  useEffect(() => { localStorage.setItem("aether.code.js", js); }, [js]);
+  useEffect(() => { localStorage.setItem("aether.code.ts", ts); }, [ts]);
   const activeJs = tab === "ts" ? compiledTs : js;
   const safeJs = activeJs.replace(/<\/script/gi, "<\\/script");
   const source = html.includes("</head>")
@@ -150,6 +154,7 @@ function PythonWorkspace() {
   const [status, setStatus] = useState("CARREGANDO");
   const [runtime, setRuntime] = useState<PyodideRuntime | null>(null);
   const [version, setVersion] = useState("");
+  useEffect(() => { localStorage.setItem("aether.code.python", code); }, [code]);
   useEffect(() => {
     let active = true;
     loadPythonRuntime().then(async py => {
@@ -284,7 +289,7 @@ function SystemWorkspace() {
     document.documentElement.dataset.aetherMotion = motion ? "reduced" : "normal";
   }, [motion]);
   const exportData = () => {
-    const keys = [FLOW_STORAGE, EVENT_STORAGE, VISIT_STORAGE, "aether.reduceMotion"];
+    const keys = [FLOW_STORAGE, EVENT_STORAGE, VISIT_STORAGE, "aether.reduceMotion", "aether.code.html", "aether.code.css", "aether.code.js", "aether.code.ts", "aether.code.python"];
     const data = Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)]));
     const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), app: "AETHER", data }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -294,9 +299,9 @@ function SystemWorkspace() {
     setStatus("Exportação preparada.");
   };
   const clearData = () => {
-    if (!window.confirm("Apagar regras, eventos e contagens locais deste AETHER neste navegador?")) return;
-    [FLOW_STORAGE, EVENT_STORAGE, VISIT_STORAGE].forEach(key => localStorage.removeItem(key));
-    setStatus("Dados locais do AETHER apagados. Recarregue para atualizar todos os painéis.");
+    if (!window.confirm("Apagar regras, códigos, eventos e contagens locais do AETHER neste navegador?")) return;
+    [FLOW_STORAGE, EVENT_STORAGE, VISIT_STORAGE, "aether.code.html", "aether.code.css", "aether.code.js", "aether.code.ts", "aether.code.python"].forEach(key => localStorage.removeItem(key));
+    setStatus("Dados locais apagados. Recarregue o AETHER para iniciar um ambiente limpo.");
   };
   return <section className="panel tool-workspace">
     <div className="panel-heading"><div><small>SYSTEM / CONFIGURAÇÃO</small><h2>CONTROLE DO AMBIENTE</h2></div><span className="tiny-live">LOCAL</span></div>

@@ -92,6 +92,14 @@ function App() {
               <div className="core-label"><span><i /> CORE SIGNAL</span><b>AETHER</b><small>INTELLIGENCE ENGINE</small></div>
               <div className="orbit-tag tag-one"><Network size={13} /> REDE SINCRONIZADA</div><div className="orbit-tag tag-two"><Zap size={13} /> NÚCLEO ATIVO</div>
               <div className="crosshair crosshair-one" /><div className="crosshair crosshair-two" />
+              <div className="hud-corner hud-tl"><span>SYS / CORE</span><b>01.001</b></div>
+              <div className="hud-corner hud-tr"><span>LINK STATUS</span><b>LOCAL PREVIEW</b></div>
+              <div className="hud-corner hud-bl"><span>ARCHITECTURE</span><b>MODULAR // 06</b></div>
+              <div className="hud-corner hud-br"><span>SECURITY LAYER</span><b>NOT CONNECTED</b></div>
+              <div className="scan-beam" />
+              <div className="core-readout readout-left"><i /> CORE FREQUENCY <b>--.--</b></div>
+              <div className="core-readout readout-right"><i /> NODE MATRIX <b>06 / 06</b></div>
+              <div className="core-bottom-label">AETHER COMMAND NETWORK <span>VISUALIZATION ONLY</span></div>
             </div>
             <div className="globe-footer"><span><i /> SINAL DO NÚCLEO</span><b>ESTÁVEL</b><span className="footer-divider" /><span>LATÊNCIA LOCAL</span><b>—</b></div>
           </div>
